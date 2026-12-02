@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0F172A" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="TSM Pitch Detector" />
-  <title>Pitch Detector (सा रे ग म) — TIKARIYA'S SCHOOL OF MUSIC</title>
-  <meta name="description" content="Real-time vocal and instrument pitch detector with movable Sa Indian Sargam notation (सा रे ग म), Western notes, live scrolling pitch graph, and Sa-Pa reference drone." />
+  <meta name="apple-mobile-web-app-title" content="Swar Detective" />
+  <title>Swar Detective (सा रे ग म) — TIKARIYA'S SCHOOL OF MUSIC</title>
+  <meta name="description" content="Swar Detective: real-time vocal, bamboo flute, and violin pitch detector with movable Sa Indian Sargam notation (सा रे ग म), tolerance slider, and Analog VU, Simple Google, and Studio Dark themes." />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,18 +20,153 @@
       --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
       --font-devanagari: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      /* Default: Simple (Google Clean) */
+      --page-bg: #F8F9FA;
+      --header-bg: #FFFFFF;
+      --header-border: #DADCE0;
+      --card-bg: #FFFFFF;
+      --card-border: #DADCE0;
+      --subpanel-bg: #F8F9FA;
+      --subpanel-border: #E8EAED;
+      --text-primary: #202124;
+      --text-secondary: #5F6368;
+      --text-muted: #70757A;
+
+      --stage-bg: #FFFFFF;
+      --stage-border: #DADCE0;
+      --stage-divider: #E8EAED;
+      --stage-text: #202124;
+      --stage-subtext: #5F6368;
+      --stage-pill-bg: #F1F3F4;
+      --stage-pill-active-bg: #FFFFFF;
+      --stage-pill-active-text: #1A73E8;
+      --stage-btn-bg: #FFFFFF;
+      --stage-btn-border: #DADCE0;
+      --stage-btn-text: #3C4043;
+      --gauge-bg: #F1F3F4;
+      --gauge-border: #DADCE0;
+      --accent-primary: #1A73E8;
+      --accent-primary-hover: #1557B0;
+      --tune-good: #1E8E3E;
+      --tune-close: #E37400;
+      --tune-bad: #D93025;
+      --range-track: #DADCE0;
+      --range-thumb: #1A73E8;
     }
+
+    body[data-theme="dark"] {
+      --page-bg: #0B1120;
+      --header-bg: #0F172A;
+      --header-border: #1E293B;
+      --card-bg: #0F172A;
+      --card-border: #1E293B;
+      --subpanel-bg: #090E1A;
+      --subpanel-border: #1E293B;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+
+      --stage-bg: #090E1A;
+      --stage-border: #1E293B;
+      --stage-divider: #1E293B;
+      --stage-text: #F8FAFC;
+      --stage-subtext: #94A3B8;
+      --stage-pill-bg: #111827;
+      --stage-pill-active-bg: #F8FAFC;
+      --stage-pill-active-text: #0F172A;
+      --stage-btn-bg: #111827;
+      --stage-btn-border: #334155;
+      --stage-btn-text: #E2E8F0;
+      --gauge-bg: #050810;
+      --gauge-border: #1E293B;
+      --accent-primary: #10B981;
+      --accent-primary-hover: #059669;
+      --tune-good: #34D399;
+      --tune-close: #FBBF24;
+      --tune-bad: #FB7185;
+      --range-track: #1E293B;
+      --range-thumb: #10B981;
+    }
+
+    body[data-theme="analog"] {
+      --page-bg: #EDE6D6;
+      --header-bg: #1F1B17;
+      --header-border: #4A3E31;
+      --card-bg: #F7F1E3;
+      --card-border: #CBBBA0;
+      --subpanel-bg: #EFE7D5;
+      --subpanel-border: #D5C5AA;
+      --text-primary: #221C16;
+      --text-secondary: #5C4E3E;
+      --text-muted: #786855;
+
+      --stage-bg: #1D1915;
+      --stage-border: #5E4D38;
+      --stage-divider: #382F25;
+      --stage-text: #F7EFE0;
+      --stage-subtext: #C4B39A;
+      --stage-pill-bg: #2A241E;
+      --stage-pill-active-bg: #F5EBD6;
+      --stage-pill-active-text: #1D1915;
+      --stage-btn-bg: #2A241E;
+      --stage-btn-border: #5E4D38;
+      --stage-btn-text: #F5EBD6;
+      --gauge-bg: #F5ECD7;
+      --gauge-border: #8B7355;
+      --accent-primary: #B45309;
+      --accent-primary-hover: #92400E;
+      --tune-good: #2E8B57;
+      --tune-close: #D97706;
+      --tune-bad: #C53030;
+      --range-track: #CBBBA0;
+      --range-thumb: #8B4513;
+    }
+
     body {
       font-family: var(--font-sans);
-      background-color: #F8FAFC;
-      color: #0F172A;
+      background-color: var(--page-bg);
+      color: var(--text-primary);
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 180ms ease, color 180ms ease;
     }
     .font-deva { font-family: var(--font-devanagari); }
     .font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* Crisp Bhatkhande Indian Notation Marks (cross-platform consistent) */
+    .t-header {
+      background-color: var(--header-bg);
+      border-bottom: 1px solid var(--header-border);
+    }
+    body[data-theme="analog"] .t-header,
+    body[data-theme="analog"] .t-header a {
+      color: #F7EFE0;
+    }
+    .t-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+    }
+    .t-subpanel {
+      background-color: var(--subpanel-bg);
+      border: 1px solid var(--subpanel-border);
+    }
+    .t-stage {
+      background-color: var(--stage-bg);
+      border: 1px solid var(--stage-border);
+      color: var(--stage-text);
+    }
+    .t-stage-divider { border-color: var(--stage-divider); }
+    .t-stage-btn {
+      background-color: var(--stage-btn-bg);
+      border: 1px solid var(--stage-btn-border);
+      color: var(--stage-btn-text);
+    }
+    .t-stage-btn:hover { opacity: 0.9; }
+    .t-muted { color: var(--text-muted); }
+    .t-secondary { color: var(--text-secondary); }
+    .t-stage-sub { color: var(--stage-subtext); }
+
+    /* Crisp Bhatkhande Indian Notation Marks */
     .swara-glyph {
       position: relative;
       display: inline-flex;
@@ -90,13 +225,164 @@
       justify-content: center;
       gap: 3px;
     }
-
-    /* Compact inline glyph for buttons & strips */
     .swara-compact .swara-marks-top { height: 6px; margin-bottom: 1px; }
     .swara-compact .swara-marks-bottom { min-height: 6px; margin-top: 1px; }
     .swara-compact .swara-dot { width: 3.5px; height: 3.5px; min-width: 3.5px; min-height: 3.5px; }
     .swara-compact .swara-teevra-bar { width: 2px; height: 6px; min-width: 2px; min-height: 6px; }
     .swara-compact .swara-komal-bar { width: 14px; height: 2px; min-height: 2px; }
+
+    /* =====================================================================
+       RETRO GUITAR PICKUP SELECTOR SWITCH (3-WAY STRAT/TELE BLADE SWITCH)
+       ===================================================================== */
+    .pickup-plate {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 14px 10px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #E2E6EC 0%, #CBD2DB 48%, #B5BEC9 100%);
+      border: 1px solid #9AA4B2;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 6px rgba(0,0,0,0.16);
+      color: #1F2937;
+      user-select: none;
+    }
+    body[data-theme="dark"] .pickup-plate {
+      background: linear-gradient(180deg, #334155 0%, #1E293B 55%, #0F172A 100%);
+      border-color: #475569;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 2px 8px rgba(0,0,0,0.45);
+      color: #E2E8F0;
+    }
+    body[data-theme="analog"] .pickup-plate {
+      background: linear-gradient(180deg, #DFCFAF 0%, #C6B18A 50%, #A9916A 100%);
+      border-color: #826A46;
+      box-shadow: inset 0 1px 0 rgba(255,248,230,0.7), 0 2px 8px rgba(0,0,0,0.4);
+      color: #261E14;
+    }
+    .pickup-screw {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #F8FAFC, #64748B);
+      border: 1px solid rgba(15, 23, 42, 0.45);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .pickup-screw::after {
+      content: '';
+      position: absolute;
+      left: 1px;
+      right: 1px;
+      top: 50%;
+      height: 1.5px;
+      background: rgba(15, 23, 42, 0.55);
+      transform: translateY(-50%) rotate(-32deg);
+    }
+    .pickup-slot-wrap {
+      position: relative;
+      width: 148px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pickup-slot {
+      width: 112px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #090D14;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.4);
+      position: relative;
+    }
+    .pickup-detent {
+      position: absolute;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.25);
+      transform: translate(-50%, -50%);
+    }
+    .pickup-lever {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      width: 18px;
+      height: 32px;
+      transform-origin: 50% 88%;
+      transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .pickup-lever[data-pos="vocals"] { transform: translateX(-50%) translateX(-34px) rotate(-24deg); }
+    .pickup-lever[data-pos="flute"]  { transform: translateX(-50%) translateX(0px)   rotate(0deg); }
+    .pickup-lever[data-pos="violin"] { transform: translateX(-50%) translateX(34px)  rotate(24deg); }
+    .pickup-shaft {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 5px;
+      height: 16px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #64748B, #E2E8F0, #475569);
+      border-radius: 2px;
+    }
+    .pickup-tip {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 18px;
+      height: 20px;
+      transform: translateX(-50%);
+      border-radius: 7px 7px 4px 4px;
+      background: linear-gradient(135deg, #FFFDF5 0%, #E7D9B9 55%, #C9B58C 100%);
+      border: 1px solid #8A7652;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.42), inset 0 1px 1px rgba(255,255,255,0.9);
+    }
+    body[data-theme="simple"] .pickup-tip {
+      background: linear-gradient(135deg, #2B2F36 0%, #111318 65%, #374151 100%);
+      border-color: #090A0D;
+    }
+    .pickup-labels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: 186px;
+      gap: 2px;
+      margin-top: 4px;
+    }
+    .pickup-lbl-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 4px;
+      border-radius: 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+      white-space: nowrap;
+    }
+    .pickup-lbl-btn.active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+    }
+    body[data-theme="simple"] .pickup-lbl-btn.active {
+      background-color: #1A73E8;
+      color: #FFFFFF;
+    }
+    body[data-theme="dark"] .pickup-lbl-btn.active {
+      background-color: #10B981;
+      color: #052E16;
+    }
+    body[data-theme="analog"] .pickup-lbl-btn.active {
+      background-color: #7C2D12;
+      color: #FEF3C7;
+    }
+
+    /* Analog Vintage VU Dial Housing */
+    .vu-dial-frame {
+      background: radial-gradient(ellipse at 50% 85%, #FFFDF5 0%, #F4E9CE 65%, #E0CFA9 100%);
+      border: 2px solid #6E583B;
+      box-shadow: inset 0 3px 10px rgba(68, 48, 22, 0.25), 0 1px 0 rgba(255,255,255,0.12);
+    }
 
     /* Range sliders */
     .tsm-range {
@@ -104,7 +390,7 @@
       appearance: none;
       height: 6px;
       border-radius: 9999px;
-      background: #E2E8F0;
+      background: var(--range-track);
       outline: none;
     }
     .tsm-range::-webkit-slider-thumb {
@@ -113,18 +399,18 @@
       width: 18px;
       height: 18px;
       border-radius: 9999px;
-      background: #0F172A;
+      background: var(--range-thumb);
       border: 2px solid #FFFFFF;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
       cursor: pointer;
     }
     .tsm-range::-moz-range-thumb {
       width: 18px;
       height: 18px;
       border-radius: 9999px;
-      background: #0F172A;
+      background: var(--range-thumb);
       border: 2px solid #FFFFFF;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
       cursor: pointer;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -135,194 +421,268 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body data-theme="simple" class="min-h-screen flex flex-col">
 
-  <!-- TOP HEADER (3-Zone Contract Matching TSM Branding) -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-      <a href="./index.html" class="font-extrabold text-sm sm:text-base text-[#0F172A] uppercase tracking-tight whitespace-nowrap truncate">
-        TIKARIYA'S SCHOOL OF <span class="text-[#B91C1C]">M</span>USIC
+  <!-- TOP HEADER -->
+  <header class="t-header sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <a href="./index.html" class="font-extrabold text-xs sm:text-base uppercase tracking-tight whitespace-nowrap truncate">
+        TIKARIYA'S SCHOOL OF <span class="text-[#D93025]">M</span>USIC
       </a>
-      <div class="hidden md:flex items-center gap-4 text-xs text-slate-500 font-medium whitespace-nowrap">
-        <span>Pitch Detector</span>
-        <span aria-hidden="true">·</span>
-        <span id="headerSummaryMeta" class="font-mono-num text-slate-700 font-semibold">Sa = C4 · A4 = 440 Hz</span>
+
+      <!-- THEME SELECTOR (SIMPLE GOOGLE · STUDIO DARK · ANALOG VU) -->
+      <div class="flex items-center gap-1 p-1 rounded-xl border border-slate-300/60 bg-slate-100/80 dark:bg-slate-900" id="themeSwitchBar" role="tablist" aria-label="Theme">
+        <button type="button" data-theme-btn="simple" onclick="setTheme('simple')" class="theme-btn min-h-[30px] px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+          Simple
+        </button>
+        <button type="button" data-theme-btn="dark" onclick="setTheme('dark')" class="theme-btn min-h-[30px] px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+          Dark
+        </button>
+        <button type="button" data-theme-btn="analog" onclick="setTheme('analog')" class="theme-btn min-h-[30px] px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+          Analog VU
+        </button>
       </div>
+
       <div class="flex items-center gap-2 shrink-0">
-        <a href="./index.html" class="min-h-[38px] px-3.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition whitespace-nowrap">
-          Back to App
+        <a href="./index.html" class="min-h-[36px] px-3 inline-flex items-center justify-center rounded-lg border border-slate-300/80 text-xs font-semibold transition whitespace-nowrap hover:opacity-80">
+          Back
         </a>
       </div>
     </div>
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
 
-    <!-- ERROR BANNER (HIDDEN UNLESS MIC ERROR OCCURS) -->
+    <!-- ERROR BANNER -->
     <div id="micErrorBanner" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium flex items-start justify-between gap-3">
       <div id="micErrorText" class="leading-relaxed"></div>
       <button type="button" onclick="hideMicError()" class="px-2.5 py-1 rounded-md border border-red-200 bg-white text-red-700 font-semibold hover:bg-red-50 shrink-0">Dismiss</button>
     </div>
 
-    <!-- PRIMARY INSTRUMENT STAGE (DARK ACOUSTIC SCOPE — FOCAL ANCHOR) -->
-    <section class="bg-[#090E1A] text-white rounded-2xl border border-slate-800 overflow-hidden">
+    <!-- PRIMARY SWAR DETECTIVE STAGE -->
+    <section class="t-stage rounded-2xl overflow-hidden">
 
-      <!-- TOP INSTRUMENT BAR: NOTATION MODE + PRIMARY START/STOP ACTION -->
-      <div class="px-4 sm:px-6 py-3.5 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
-        <!-- Notation Mode Segmented Control -->
-        <div class="flex items-center gap-1 p-1 bg-[#111827] border border-slate-800 rounded-xl overflow-x-auto no-scrollbar" role="tablist" aria-label="Notation system">
-          <button type="button" data-mode="indian" onclick="setNotationMode('indian')" class="notation-mode-btn min-h-[36px] px-3 rounded-lg text-xs font-bold whitespace-nowrap transition font-deva">
-            सा रे ग म
-          </button>
-          <button type="button" data-mode="both" onclick="setNotationMode('both')" class="notation-mode-btn min-h-[36px] px-3 rounded-lg text-xs font-bold whitespace-nowrap transition font-deva">
-            सा · C#
-          </button>
-          <button type="button" data-mode="sargam_en" onclick="setNotationMode('sargam_en')" class="notation-mode-btn min-h-[36px] px-3 rounded-lg text-xs font-bold whitespace-nowrap transition">
-            S r R g
-          </button>
-          <button type="button" data-mode="western" onclick="setNotationMode('western')" class="notation-mode-btn min-h-[36px] px-3 rounded-lg text-xs font-bold whitespace-nowrap transition">
-            C C# D
-          </button>
+      <!-- TOP BAR: BRAND TITLE + NOTATION MODE + RETRO PICKUP SELECTOR + START/STOP -->
+      <div class="px-4 sm:px-6 py-3.5 border-b t-stage-divider flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">Swar Detective</h1>
+            <div id="headerSummaryMeta" class="text-[11px] t-stage-sub font-mono-num">Sa = C4 · A4 = 440 Hz</div>
+          </div>
+
+          <!-- Notation Mode Segmented Control -->
+          <div id="notationTabWrap" class="flex items-center gap-1 p-1 rounded-xl overflow-x-auto no-scrollbar" style="background: var(--stage-pill-bg);" role="tablist" aria-label="Notation system">
+            <button type="button" data-mode="indian" onclick="setNotationMode('indian')" class="notation-mode-btn min-h-[34px] px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition font-deva">
+              सा रे ग म
+            </button>
+            <button type="button" data-mode="both" onclick="setNotationMode('both')" class="notation-mode-btn min-h-[34px] px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition font-deva">
+              सा · C#
+            </button>
+            <button type="button" data-mode="sargam_en" onclick="setNotationMode('sargam_en')" class="notation-mode-btn min-h-[34px] px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition">
+              S r R g
+            </button>
+            <button type="button" data-mode="western" onclick="setNotationMode('western')" class="notation-mode-btn min-h-[34px] px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition">
+              C C# D
+            </button>
+          </div>
         </div>
 
         <!-- Primary Action Controls -->
         <div class="flex items-center gap-2 ml-auto">
-          <button type="button" id="btnFreezeGraph" onclick="toggleFreezeGraph()" class="min-h-[40px] px-3.5 rounded-xl border border-slate-700 bg-[#111827] hover:bg-slate-800 text-slate-200 text-xs font-semibold transition whitespace-nowrap">
+          <button type="button" id="btnFreezeGraph" onclick="toggleFreezeGraph()" class="t-stage-btn min-h-[40px] px-3.5 rounded-xl text-xs font-semibold transition whitespace-nowrap">
             Freeze
           </button>
-          <button type="button" id="btnToggleMic" onclick="toggleMic()" class="min-h-[40px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap inline-flex items-center gap-2 cursor-pointer">
+          <button type="button" id="btnToggleMic" onclick="toggleMic()" class="min-h-[40px] px-5 rounded-xl text-white text-xs sm:text-sm font-bold transition whitespace-nowrap inline-flex items-center gap-2 cursor-pointer" style="background: var(--accent-primary);">
             <svg id="micBtnIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
               <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
               <line x1="12" x2="12" y1="19" y2="22"/>
             </svg>
-            <span id="micBtnLabel">Start Pitch Detector</span>
+            <span id="micBtnLabel">Start</span>
           </button>
         </div>
       </div>
 
-      <!-- LIVE READOUT + CENT METER + SCROLLING PITCH GRAPH -->
+      <!-- RETRO GUITAR PICKUP SELECTOR STRIP (VOCALS · INDIAN FLUTE · VIOLIN) -->
+      <div class="px-4 sm:px-6 py-3 border-b t-stage-divider flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4 flex-wrap">
+          <div class="pickup-plate" aria-label="Instrument mode pickup selector">
+            <div class="flex items-center gap-2">
+              <span class="pickup-screw" aria-hidden="true"></span>
+              <div class="pickup-slot-wrap" id="pickupSlotWrap" onclick="handlePickupSlotClick(event)" title="Click left (Vocals), center (Flute), or right (Violin)">
+                <div class="pickup-slot">
+                  <span class="pickup-detent" style="left: 16%;"></span>
+                  <span class="pickup-detent" style="left: 50%;"></span>
+                  <span class="pickup-detent" style="left: 84%;"></span>
+                </div>
+                <div id="pickupLever" class="pickup-lever" data-pos="vocals">
+                  <div class="pickup-shaft"></div>
+                  <div class="pickup-tip"></div>
+                </div>
+              </div>
+              <span class="pickup-screw" aria-hidden="true"></span>
+            </div>
+            <div class="pickup-labels">
+              <button type="button" data-inst="vocals" onclick="setInstrumentMode('vocals')" class="pickup-lbl-btn">Vocals</button>
+              <button type="button" data-inst="flute"  onclick="setInstrumentMode('flute')"  class="pickup-lbl-btn">Flute</button>
+              <button type="button" data-inst="violin" onclick="setInstrumentMode('violin')" class="pickup-lbl-btn">Violin</button>
+            </div>
+          </div>
+
+          <div class="space-y-0.5">
+            <div id="activeInstrumentTitle" class="text-xs sm:text-sm font-extrabold">Vocals Mode</div>
+            <div id="activeInstrumentDesc" class="text-[11px] t-stage-sub">Vibrato-tolerant vocal tracking · 70–1150 Hz · Tolerance ±16¢</div>
+          </div>
+        </div>
+
+        <!-- QUICK INLINE TOLERANCE & STABILITY SLIDERS FOR ACTIVE INSTRUMENT -->
+        <div class="flex flex-wrap items-center gap-4 flex-1 min-w-[240px] max-w-xl">
+          <div class="flex-1 min-w-[140px]">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <label for="toleranceSlider" class="font-bold">Pitch Tolerance</label>
+              <span id="toleranceValueLabel" class="font-mono-num font-bold">±16¢</span>
+            </div>
+            <input id="toleranceSlider" type="range" min="5" max="35" step="1" value="16" oninput="setModeTolerance(this.value)" class="tsm-range w-full" />
+          </div>
+          <div class="flex-1 min-w-[140px]">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <label for="stabilitySlider" class="font-bold">Hold / Damping</label>
+              <span id="stabilityValueLabel" class="font-mono-num font-bold">7 / 10</span>
+            </div>
+            <input id="stabilitySlider" type="range" min="1" max="10" step="1" value="7" oninput="setModeStability(this.value)" class="tsm-range w-full" />
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE READOUT + METER (BAR OR ANALOG VU DIAL) + SCROLLING PITCH GRAPH -->
       <div class="grid grid-cols-1 lg:grid-cols-12">
 
-        <!-- LEFT: HUGE NOTE READOUT + PRECISION CENT GAUGE -->
-        <div class="lg:col-span-4 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-800/90 flex flex-col justify-between gap-4">
+        <!-- LEFT: HUGE NOTE READOUT + PRECISION CENT / ANALOG VU METER -->
+        <div class="lg:col-span-4 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r t-stage-divider flex flex-col justify-between gap-4">
 
-          <!-- Live Status & Signal Meter -->
+          <!-- Live Status & Signal Level -->
           <div class="flex items-center justify-between gap-2 text-xs">
-            <div id="detectorStateLabel" class="font-semibold text-slate-400 whitespace-nowrap">
+            <div id="detectorStateLabel" class="font-semibold t-stage-sub whitespace-nowrap">
               Ready — Tap Start
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="text-[11px] text-slate-400">Input</span>
-              <div class="w-20 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                <div id="inputLevelBar" class="h-full bg-emerald-500 transition-all duration-75" style="width:0%"></div>
+              <span class="text-[11px] t-stage-sub">Level</span>
+              <div class="w-20 h-1.5 rounded-full overflow-hidden" style="background: var(--gauge-bg); border: 1px solid var(--gauge-border);">
+                <div id="inputLevelBar" class="h-full transition-all duration-75" style="width:0%; background: var(--tune-good);"></div>
               </div>
             </div>
           </div>
 
           <!-- Primary Detected Note Hero -->
-          <div class="py-2 text-center flex flex-col items-center justify-center min-h-[146px]">
-            <div id="primaryNoteDisplay" class="text-6xl sm:text-7xl font-extrabold tracking-tight text-slate-500 leading-none select-none font-deva">
+          <div class="py-1 text-center flex flex-col items-center justify-center min-h-[132px]">
+            <div id="primaryNoteDisplay" class="text-6xl sm:text-7xl font-extrabold tracking-tight leading-none select-none font-deva" style="color: var(--stage-subtext);">
               —
             </div>
-            <div id="secondaryNoteDisplay" class="mt-2.5 text-sm sm:text-base font-semibold text-slate-300 font-mono-num min-h-[22px]">
+            <div id="secondaryNoteDisplay" class="mt-2 text-sm sm:text-base font-semibold font-mono-num min-h-[22px]">
               Sing or play a note
             </div>
-            <div id="swaraMetaDisplay" class="mt-1 text-xs text-slate-400 min-h-[18px]">
+            <div id="swaraMetaDisplay" class="mt-0.5 text-xs t-stage-sub min-h-[18px]">
               Sa = C4 (Safed 1)
             </div>
           </div>
 
-          <!-- Calibrated Cent Gauge (-50 to +50) -->
-          <div class="space-y-2">
+          <!-- A. LINEAR CALIBRATED CENT GAUGE (SIMPLE & DARK THEMES) -->
+          <div id="linearCentMeterWrap" class="space-y-2">
             <div class="flex items-center justify-between text-xs font-mono-num">
-              <span class="text-slate-400">-50¢ ♭</span>
-              <span id="tuningVerdictText" class="font-sans font-bold text-slate-400">Waiting for pitch</span>
-              <span class="text-slate-400">+50¢ ♯</span>
+              <span class="t-stage-sub">-50¢ ♭</span>
+              <span id="tuningVerdictText" class="font-sans font-bold t-stage-sub">Waiting for pitch</span>
+              <span class="t-stage-sub">+50¢ ♯</span>
             </div>
 
-            <!-- Gauge Track -->
-            <div class="relative h-9 rounded-xl bg-[#050810] border border-slate-800 overflow-hidden">
-              <!-- Center Green In-Tune Zone (±5 cents = 10% width centered at 50%) -->
-              <div class="absolute top-0 bottom-0 left-[45%] w-[10%] bg-emerald-500/15 border-x border-emerald-500/30"></div>
+            <div class="relative h-9 rounded-xl overflow-hidden" style="background: var(--gauge-bg); border: 1px solid var(--gauge-border);">
+              <!-- Dynamic In-Tune Zone synced with Tolerance Slider -->
+              <div id="toleranceZoneBand" class="absolute top-0 bottom-0" style="left:34%; width:32%; background: rgba(30, 142, 62, 0.16); border-left: 1px solid rgba(30, 142, 62, 0.35); border-right: 1px solid rgba(30, 142, 62, 0.35);"></div>
               <!-- Center Zero Line -->
-              <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-emerald-400/80"></div>
-              <!-- Tick Marks at -25¢ and +25¢ -->
-              <div class="absolute top-2 bottom-2 left-1/4 w-[1px] bg-slate-700/80"></div>
-              <div class="absolute top-2 bottom-2 left-3/4 w-[1px] bg-slate-700/80"></div>
-              <!-- Dynamic Deviation Fill -->
-              <div id="centFillBar" class="absolute top-1.5 bottom-1.5 rounded-sm bg-emerald-500/40 transition-transform duration-75" style="left:50%; width:0%; opacity:0;"></div>
-              <!-- Moving Precision Needle -->
-              <div id="centNeedle" class="absolute top-0.5 bottom-0.5 w-1.5 -ml-[3px] rounded-full bg-slate-500 shadow transition-all duration-75" style="left:50%;"></div>
+              <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px]" style="background: var(--tune-good); opacity: 0.8;"></div>
+              <!-- -25 / +25 ticks -->
+              <div class="absolute top-2 bottom-2 left-1/4 w-[1px] bg-slate-400/40"></div>
+              <div class="absolute top-2 bottom-2 left-3/4 w-[1px] bg-slate-400/40"></div>
+              <!-- Deviation Fill -->
+              <div id="centFillBar" class="absolute top-1.5 bottom-1.5 rounded-sm transition-all duration-75" style="left:50%; width:0%; opacity:0;"></div>
+              <!-- Needle -->
+              <div id="centNeedle" class="absolute top-0.5 bottom-0.5 w-1.5 -ml-[3px] rounded-full transition-all duration-75" style="left:50%; background: var(--stage-subtext);"></div>
             </div>
           </div>
 
-          <!-- Exact Numeric Telemetry (Tabular Monospace) -->
-          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-center">
+          <!-- B. ANALOG VINTAGE VU / PITCH DIAL (ANALOG VU THEME) -->
+          <div id="analogVuMeterWrap" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-mono-num text-[11px] t-stage-sub">SWAR VU DIAL</span>
+              <span id="analogVerdictText" class="font-bold t-stage-sub">Waiting for pitch</span>
+            </div>
+            <div class="vu-dial-frame rounded-xl p-2 overflow-hidden">
+              <canvas id="analogVuCanvas" class="w-full h-[126px] block"></canvas>
+            </div>
+          </div>
+
+          <!-- Exact Numeric Telemetry -->
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t t-stage-divider text-center">
             <div>
-              <div class="text-[11px] text-slate-400">Frequency</div>
-              <div class="mt-0.5 font-mono-num text-sm sm:text-base font-bold text-white">
-                <span id="freqValue">—</span><span class="text-[10px] text-slate-400 ml-0.5">Hz</span>
+              <div class="text-[11px] t-stage-sub">Frequency</div>
+              <div class="mt-0.5 font-mono-num text-sm sm:text-base font-bold">
+                <span id="freqValue">—</span><span class="text-[10px] t-stage-sub ml-0.5">Hz</span>
               </div>
             </div>
-            <div class="border-x border-slate-800/80">
-              <div class="text-[11px] text-slate-400">Deviation</div>
-              <div id="centsValue" class="mt-0.5 font-mono-num text-sm sm:text-base font-bold text-slate-300">
+            <div class="border-x t-stage-divider">
+              <div class="text-[11px] t-stage-sub">Deviation</div>
+              <div id="centsValue" class="mt-0.5 font-mono-num text-sm sm:text-base font-bold t-stage-sub">
                 —
               </div>
             </div>
             <div>
-              <div class="text-[11px] text-slate-400">Target</div>
-              <div class="mt-0.5 font-mono-num text-sm sm:text-base font-bold text-slate-200">
-                <span id="targetFreqValue">—</span><span class="text-[10px] text-slate-400 ml-0.5">Hz</span>
+              <div class="text-[11px] t-stage-sub">Target</div>
+              <div class="mt-0.5 font-mono-num text-sm sm:text-base font-bold">
+                <span id="targetFreqValue">—</span><span class="text-[10px] t-stage-sub ml-0.5">Hz</span>
               </div>
             </div>
           </div>
 
         </div>
 
-        <!-- RIGHT: REAL-TIME SCROLLING PITCH GRAPH (ONLINEMICTEST STYLE, ENHANCED) -->
+        <!-- RIGHT: REAL-TIME SCROLLING PITCH GRAPH -->
         <div class="lg:col-span-8 flex flex-col">
-          <div class="px-4 py-2.5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2 text-slate-300 font-semibold">
+          <div class="px-4 py-2.5 border-b t-stage-divider flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 font-semibold">
               <span>Live Pitch Graph</span>
-              <span aria-hidden="true" class="text-slate-600">·</span>
-              <span id="graphScaleBadge" class="text-slate-400 font-normal">Chromatic (12 Swaras)</span>
+              <span aria-hidden="true" class="t-stage-sub">·</span>
+              <span id="graphScaleBadge" class="t-stage-sub font-normal">Chromatic (12 Swaras)</span>
             </div>
             <div class="flex items-center gap-2">
-              <div class="flex items-center gap-1 text-[11px] text-slate-400 mr-1">
-                <button type="button" onclick="adjustGraphZoom(-2)" class="min-w-[28px] h-7 px-2 rounded-md border border-slate-700 bg-[#111827] hover:bg-slate-800 text-slate-200 font-bold" title="Zoom in (fewer semitones)">+</button>
-                <button type="button" onclick="adjustGraphZoom(2)" class="min-w-[28px] h-7 px-2 rounded-md border border-slate-700 bg-[#111827] hover:bg-slate-800 text-slate-200 font-bold" title="Zoom out (more semitones)">−</button>
+              <div class="flex items-center gap-1 mr-1">
+                <button type="button" onclick="adjustGraphZoom(-2)" class="t-stage-btn min-w-[28px] h-7 px-2 rounded-md font-bold text-xs" title="Zoom in">+</button>
+                <button type="button" onclick="adjustGraphZoom(2)" class="t-stage-btn min-w-[28px] h-7 px-2 rounded-md font-bold text-xs" title="Zoom out">−</button>
               </div>
-              <button type="button" id="btnLockRange" onclick="toggleGraphAutoFollow()" class="h-7 px-2.5 rounded-md border border-slate-700 bg-[#111827] hover:bg-slate-800 text-[11px] font-semibold text-slate-200 whitespace-nowrap">
+              <button type="button" id="btnLockRange" onclick="toggleGraphAutoFollow()" class="t-stage-btn h-7 px-2.5 rounded-md text-[11px] font-semibold whitespace-nowrap">
                 Auto-Track: ON
               </button>
-              <button type="button" onclick="clearPitchHistory()" class="h-7 px-2.5 rounded-md border border-slate-700 bg-[#111827] hover:bg-slate-800 text-[11px] font-semibold text-slate-300 whitespace-nowrap">
+              <button type="button" onclick="clearPitchHistory()" class="t-stage-btn h-7 px-2.5 rounded-md text-[11px] font-semibold whitespace-nowrap">
                 Clear
               </button>
             </div>
           </div>
 
-          <div class="relative flex-1 min-h-[260px] sm:min-h-[320px] bg-[#060A14]">
+          <div class="relative flex-1 min-h-[260px] sm:min-h-[330px]">
             <canvas id="pitchGraphCanvas" class="w-full h-full block cursor-crosshair"></canvas>
-            <!-- Subtle Idle Prompt Overlay (Hidden Once Mic Starts) -->
             <div id="graphIdleOverlay" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-4 text-center">
-              <div class="text-sm font-semibold text-slate-300">Real-time pitch curve appears here</div>
-              <div class="text-xs text-slate-500 mt-1">Click Start Pitch Detector and sing or play your instrument</div>
+              <div class="text-sm font-semibold">Real-time swar curve appears here</div>
+              <div class="text-xs t-stage-sub mt-1">Tap Start and sing or play your flute or violin</div>
             </div>
           </div>
 
           <!-- Session Range Footer Strip -->
-          <div class="px-4 py-2 border-t border-slate-800/80 bg-[#080C17] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <div class="px-4 py-2 border-t t-stage-divider flex flex-wrap items-center justify-between gap-2 text-[11px] t-stage-sub">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>Range: <strong id="sessionRangeText" class="text-slate-200 font-mono-num font-semibold">—</strong></span>
+              <span>Range: <strong id="sessionRangeText" class="font-mono-num font-semibold" style="color: var(--stage-text);">—</strong></span>
               <span aria-hidden="true">·</span>
-              <span class="text-emerald-400">Green ≤ ±8¢</span>
-              <span class="text-amber-400">Amber ≤ ±22¢</span>
-              <span class="text-rose-400">Red &gt; ±22¢</span>
+              <span id="legendToleranceText" style="color: var(--tune-good);" class="font-semibold">In Tune ≤ ±16¢</span>
             </div>
-            <button type="button" onclick="resetSessionRange()" class="text-slate-400 hover:text-white font-semibold transition">Reset Range</button>
+            <button type="button" onclick="resetSessionRange()" class="font-semibold hover:underline transition">Reset Range</button>
           </div>
         </div>
 
@@ -330,43 +690,41 @@
     </section>
 
     <!-- MOVABLE SA (सा) SELECTOR — ANY NOTE CAN BE SA -->
-    <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+    <section class="t-card rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="text-sm sm:text-base font-extrabold text-[#0F172A]">
+          <h2 class="text-sm sm:text-base font-extrabold">
             Select Sa (<span class="font-deva">सा</span>) — Movable Tonic Scale
-          </h1>
-          <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+          </h2>
+          <div class="text-xs t-muted mt-0.5 flex flex-wrap items-center gap-1.5">
             <span>Tap any note to make it Sa</span>
             <span aria-hidden="true">·</span>
-            <span id="activeSaInfo" class="font-semibold text-slate-700 font-mono-num">Madhya Sa = C4 (261.63 Hz · Safed 1)</span>
+            <span id="activeSaInfo" class="font-semibold font-mono-num" style="color: var(--text-primary);">Madhya Sa = C4 (261.63 Hz · Safed 1)</span>
           </div>
         </div>
 
-        <!-- Madhya Sa Octave Control -->
         <div class="flex items-center gap-2">
-          <span class="text-xs font-semibold text-slate-600">Madhya Sa Octave</span>
-          <div class="inline-flex items-center rounded-lg border border-slate-300 bg-slate-50 p-0.5">
-            <button type="button" onclick="setSaOctave(2)" data-oct="2" class="sa-oct-btn min-w-[36px] h-8 px-2 rounded-md text-xs font-bold transition">2</button>
-            <button type="button" onclick="setSaOctave(3)" data-oct="3" class="sa-oct-btn min-w-[36px] h-8 px-2 rounded-md text-xs font-bold transition">3</button>
-            <button type="button" onclick="setSaOctave(4)" data-oct="4" class="sa-oct-btn min-w-[36px] h-8 px-2 rounded-md text-xs font-bold transition">4</button>
-            <button type="button" onclick="setSaOctave(5)" data-oct="5" class="sa-oct-btn min-w-[36px] h-8 px-2 rounded-md text-xs font-bold transition">5</button>
+          <span class="text-xs font-semibold t-secondary">Madhya Sa Octave</span>
+          <div class="inline-flex items-center rounded-lg p-0.5 t-subpanel">
+            <button type="button" onclick="setSaOctave(2)" data-oct="2" class="sa-oct-btn min-w-[34px] h-8 px-2 rounded-md text-xs font-bold transition">2</button>
+            <button type="button" onclick="setSaOctave(3)" data-oct="3" class="sa-oct-btn min-w-[34px] h-8 px-2 rounded-md text-xs font-bold transition">3</button>
+            <button type="button" onclick="setSaOctave(4)" data-oct="4" class="sa-oct-btn min-w-[34px] h-8 px-2 rounded-md text-xs font-bold transition">4</button>
+            <button type="button" onclick="setSaOctave(5)" data-oct="5" class="sa-oct-btn min-w-[34px] h-8 px-2 rounded-md text-xs font-bold transition">5</button>
           </div>
         </div>
       </div>
 
-      <!-- 12 Chromatic Root Buttons (C through B with Indian Harmonium Names) -->
       <div id="saSelectorGrid" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5"></div>
 
-      <!-- LIVE 12-SWARA INTERACTIVE MAP (LIGHTS UP AS YOU SING/PLAY + TAP TO HEAR REFERENCE TONE) -->
-      <div class="pt-3 border-t border-slate-100 space-y-2">
+      <!-- LIVE 12-SWARA INTERACTIVE MAP -->
+      <div class="pt-3 border-t t-stage-divider space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs font-bold text-slate-700">
-            12 Swara Reference Strip <span class="font-normal text-slate-500">· Tap any swara to hear its exact pitch</span>
+          <div class="text-xs font-bold">
+            12 Swara Reference Strip <span class="font-normal t-muted">· Tap any swara to hear its pitch</span>
           </div>
           <div class="flex items-center gap-2">
-            <label for="scaleFilterSelect" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Scale / Thaat</label>
-            <select id="scaleFilterSelect" onchange="setScalePreset(this.value)" class="h-8 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0F172A]">
+            <label for="scaleFilterSelect" class="text-xs font-semibold t-secondary whitespace-nowrap">Scale / Thaat</label>
+            <select id="scaleFilterSelect" onchange="setScalePreset(this.value)" class="h-8 px-2.5 rounded-lg text-xs font-semibold t-subpanel" style="color: var(--text-primary);">
               <option value="chromatic">Chromatic (All 12)</option>
               <option value="bilawal">Bilawal / Major (S R G m P D N)</option>
               <option value="kalyan">Kalyan / Yaman (S R G M P D N)</option>
@@ -379,7 +737,6 @@
               <option value="marwa">Marwa (S r G M P D N)</option>
               <option value="todi">Todi (S r g M P d N)</option>
               <option value="bhupali">Bhupali (S R G P D)</option>
-              <option value="guitar_std">Guitar Standard (E A D G B E)</option>
             </select>
           </div>
         </div>
@@ -387,84 +744,87 @@
       </div>
     </section>
 
-    <!-- POWER TOOLS: TANPURA DRONE + PRECISION CALIBRATION (2-COLUMN BALANCED ROW) -->
+    <!-- TANPURA DRONE + INSTRUMENT-SPECIFIC CALIBRATION -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-      <!-- REFERENCE DRONE (TANPURA SA-PA / SA-MA) -->
-      <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+      <!-- REFERENCE DRONE -->
+      <div class="lg:col-span-5 t-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-extrabold text-[#0F172A]">Reference Drone (Tanpura)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Play a steady Sa drone while practicing pitch</p>
+            <h2 class="text-sm font-extrabold">Reference Drone (Tanpura)</h2>
+            <p class="text-xs t-muted mt-0.5">Steady Sa drone tuned to your active scale</p>
           </div>
-          <button type="button" id="btnToggleDrone" onclick="toggleDrone()" class="min-h-[40px] px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold transition whitespace-nowrap">
+          <button type="button" id="btnToggleDrone" onclick="toggleDrone()" class="min-h-[40px] px-4 rounded-xl text-white text-xs font-bold transition whitespace-nowrap" style="background: var(--accent-primary);">
             Play Drone
           </button>
         </div>
 
         <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Drone harmonic">
-          <button type="button" data-drone="sa_pa" onclick="setDroneMode('sa_pa')" class="drone-mode-btn min-h-[38px] px-2 rounded-lg border text-xs font-bold transition font-deva">सा + प (Sa-Pa)</button>
-          <button type="button" data-drone="sa_ma" onclick="setDroneMode('sa_ma')" class="drone-mode-btn min-h-[38px] px-2 rounded-lg border text-xs font-bold transition font-deva">सा + म (Sa-Ma)</button>
-          <button type="button" data-drone="sa_only" onclick="setDroneMode('sa_only')" class="drone-mode-btn min-h-[38px] px-2 rounded-lg border text-xs font-bold transition font-deva">सा (Sa Only)</button>
+          <button type="button" data-drone="sa_pa" onclick="setDroneMode('sa_pa')" class="drone-mode-btn min-h-[38px] px-2 rounded-lg border text-xs font-bold transition font-deva">सा + प</button>
+          <button type="button" data-drone="sa_ma" onclick="setDroneMode('sa_ma')" class="drone-mode-btn min-h-[38px] px-2 rounded-lg border text-xs font-bold transition font-deva">सा + म</button>
+          <button type="button" data-drone="sa_only" onclick="setDroneMode('sa_only')" class="drone-mode-btn min-h-[38px] px-2 rounded-lg border text-xs font-bold transition font-deva">सा Only</button>
         </div>
 
         <div class="flex items-center gap-3">
-          <label for="droneVolumeSlider" class="text-xs font-semibold text-slate-600 shrink-0">Volume</label>
+          <label for="droneVolumeSlider" class="text-xs font-semibold t-secondary shrink-0">Volume</label>
           <input id="droneVolumeSlider" type="range" min="5" max="100" value="35" oninput="setDroneVolume(this.value)" class="tsm-range flex-1" />
-          <span id="droneVolumeValue" class="text-xs font-mono-num font-bold text-slate-700 w-9 text-right">35%</span>
+          <span id="droneVolumeValue" class="text-xs font-mono-num font-bold w-9 text-right">35%</span>
         </div>
       </div>
 
-      <!-- CALIBRATION & ENGINE SETTINGS -->
-      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+      <!-- INSTRUMENT-SPECIFIC CALIBRATION -->
+      <div class="lg:col-span-7 t-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-extrabold text-[#0F172A]">Tuning &amp; Mic Calibration</h2>
-          <button type="button" onclick="resetSettings()" class="text-xs font-semibold text-slate-500 hover:text-slate-900 transition">Reset Defaults</button>
+          <h2 id="calibrationPanelTitle" class="text-sm font-extrabold">Vocals Calibration</h2>
+          <button type="button" onclick="resetCurrentModeDefaults()" class="text-xs font-semibold t-muted hover:underline transition">Reset Mode Defaults</button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <!-- Tuning System -->
+          <!-- Intonation System (Per-Instrument) -->
           <div>
-            <label for="temperamentSelect" class="block text-xs font-semibold text-slate-700 mb-1">Intonation System</label>
-            <select id="temperamentSelect" onchange="setTemperament(this.value)" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0F172A]">
-              <option value="equal">Equal (12-TET · Guitar / Keys)</option>
-              <option value="just">Indian Just (Shruti · Vocal)</option>
+            <label for="temperamentSelect" class="block text-xs font-semibold t-secondary mb-1">Intonation</label>
+            <select id="temperamentSelect" onchange="setTemperament(this.value)" class="w-full h-10 px-3 rounded-lg text-xs font-semibold t-subpanel" style="color: var(--text-primary);">
+              <option value="equal">Equal (12-TET)</option>
+              <option value="just">Indian Just (Shruti)</option>
             </select>
           </div>
 
           <!-- A4 Concert Pitch -->
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label for="a4Input" class="text-xs font-semibold text-slate-700">A4 Reference</label>
+              <label for="a4Input" class="text-xs font-semibold t-secondary">A4 Pitch</label>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="setA4Hz(432)" class="text-[10px] font-mono-num font-bold text-slate-500 hover:text-[#0F172A]">432</button>
-                <span class="text-slate-300">/</span>
-                <button type="button" onclick="setA4Hz(440)" class="text-[10px] font-mono-num font-bold text-slate-500 hover:text-[#0F172A]">440</button>
+                <button type="button" onclick="setA4Hz(432)" class="text-[10px] font-mono-num font-bold t-muted hover:underline">432</button>
+                <span class="t-muted">/</span>
+                <button type="button" onclick="setA4Hz(440)" class="text-[10px] font-mono-num font-bold t-muted hover:underline">440</button>
               </div>
             </div>
             <div class="flex items-center gap-1">
-              <button type="button" onclick="stepA4Hz(-1)" class="w-9 h-10 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-sm font-bold text-slate-700">−</button>
-              <input id="a4Input" type="number" min="415" max="465" step="0.5" value="440" onchange="setA4Hz(this.value)" class="w-full h-10 px-2 text-center font-mono-num text-xs font-bold border border-slate-300 rounded-lg text-[#0F172A]" />
-              <button type="button" onclick="stepA4Hz(1)" class="w-9 h-10 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-sm font-bold text-slate-700">+</button>
+              <button type="button" onclick="stepA4Hz(-1)" class="w-9 h-10 rounded-lg text-sm font-bold t-subpanel">−</button>
+              <input id="a4Input" type="number" min="415" max="465" step="0.5" value="440" onchange="setA4Hz(this.value)" class="w-full h-10 px-2 text-center font-mono-num text-xs font-bold rounded-lg t-subpanel" style="color: var(--text-primary);" />
+              <button type="button" onclick="stepA4Hz(1)" class="w-9 h-10 rounded-lg text-sm font-bold t-subpanel">+</button>
             </div>
           </div>
 
-          <!-- Response / Smoothing -->
+          <!-- Per-Instrument Noise Gate / Breath Filter -->
           <div>
-            <label for="responseSelect" class="block text-xs font-semibold text-slate-700 mb-1">Response Speed</label>
-            <select id="responseSelect" onchange="setResponseMode(this.value)" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0F172A]">
-              <option value="fast">Fast (Guitar / Taan)</option>
-              <option value="balanced" selected>Balanced (Vocal)</option>
-              <option value="smooth">Smooth (Steady Hold)</option>
-            </select>
+            <div class="flex items-center justify-between mb-1">
+              <label for="noiseGateSlider" id="noiseGateTitle" class="text-xs font-semibold t-secondary">Noise Gate</label>
+              <span id="noiseGateLabel" class="text-[11px] font-mono-num font-semibold t-muted">Low</span>
+            </div>
+            <div class="h-10 flex items-center">
+              <input id="noiseGateSlider" type="range" min="1" max="15" step="1" value="3" oninput="setNoiseGate(this.value)" class="tsm-range w-full" />
+            </div>
           </div>
         </div>
 
-        <!-- Noise Gate Slider -->
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <label for="noiseGateSlider" class="text-xs font-semibold text-slate-700 shrink-0">Noise Gate</label>
-          <input id="noiseGateSlider" type="range" min="1" max="15" step="1" value="3" oninput="setNoiseGate(this.value)" class="tsm-range flex-1 min-w-[140px]" />
-          <span id="noiseGateLabel" class="text-xs font-mono-num font-semibold text-slate-600 whitespace-nowrap">Low (Sensitive)</span>
+        <!-- Per-instrument Acoustic Summary -->
+        <div id="modeAcousticFoot" class="text-[11px] t-muted flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 border-t t-stage-divider">
+          <span>Band: 70 – 1150 Hz</span>
+          <span aria-hidden="true">·</span>
+          <span>Clarity Filter: Vocal</span>
+          <span aria-hidden="true">·</span>
+          <span>Saved separately per pickup position</span>
         </div>
       </div>
 
@@ -474,7 +834,7 @@
 
   <script>
     // =========================================================================
-    // 1. MUSIC THEORY CONSTANTS (WESTERN + HINDUSTANI BHATKHANDE + SHRUTI JUST)
+    // 1. MUSIC THEORY & INSTRUMENT PROFILES (VOCALS · INDIAN BAMBOO FLUTE · VIOLIN)
     // =========================================================================
     const WESTERN_NOTES = [
       { idx: 0,  name: 'C',  alt: 'C',  harmonium: 'Safed 1', isBlack: false },
@@ -518,8 +878,7 @@
       purvi:      { label: 'Purvi',                 swaras: [0,1,4,6,7,8,11] },
       marwa:      { label: 'Marwa',                 swaras: [0,1,4,6,7,9,11] },
       todi:       { label: 'Todi',                  swaras: [0,1,3,6,7,8,11] },
-      bhupali:    { label: 'Bhupali',               swaras: [0,2,4,7,9] },
-      guitar_std: { label: 'Guitar EADGBE',         guitarMidi: [40, 45, 50, 55, 59, 64] }
+      bhupali:    { label: 'Bhupali',               swaras: [0,2,4,7,9] }
     };
 
     const SAPTAK_NAMES = {
@@ -530,56 +889,152 @@
        '2': 'Ati-Taar'
     };
 
+    // Dedicated acoustic profiles for Vocals, Indian Bamboo Flute (Bansuri), and Violin
+    const INSTRUMENT_PROFILES = {
+      vocals: {
+        id: 'vocals',
+        title: 'Vocals Mode',
+        shortLabel: 'Vocals',
+        minHz: 70,
+        maxHz: 1150,
+        yinThreshold: 0.14,
+        minClarity: 0.72,
+        gateLabel: 'Voice Gate',
+        clarityDesc: 'Vibrato-tolerant vocal tracking',
+        defaults: {
+          toleranceCents: 16,
+          stability: 7,
+          noiseGateLevel: 3,
+          temperament: 'just'
+        }
+      },
+      flute: {
+        id: 'flute',
+        title: 'Indian Bamboo Flute (Bansuri)',
+        shortLabel: 'Flute',
+        minHz: 170,
+        maxHz: 2300,
+        yinThreshold: 0.11,
+        minClarity: 0.78,
+        gateLabel: 'Breath Filter',
+        clarityDesc: 'Bansuri air-noise rejection & overblow lock',
+        defaults: {
+          toleranceCents: 12,
+          stability: 5,
+          noiseGateLevel: 5,
+          temperament: 'just'
+        }
+      },
+      violin: {
+        id: 'violin',
+        title: 'Violin Mode',
+        shortLabel: 'Violin',
+        minHz: 185,
+        maxHz: 2600,
+        yinThreshold: 0.12,
+        minClarity: 0.75,
+        gateLabel: 'Bow Gate',
+        clarityDesc: 'Fast bow attack & harmonic fundamental lock',
+        defaults: {
+          toleranceCents: 8,
+          stability: 3,
+          noiseGateLevel: 3,
+          temperament: 'equal'
+        }
+      }
+    };
+
     // =========================================================================
-    // 2. PERSISTENT USER SETTINGS & RUNTIME STATE
+    // 2. PERSISTENT USER SETTINGS & SHARED STUDIO THEME
     // =========================================================================
-    const STORAGE_KEY = 'tsm_pitch_detector_prefs_v1';
+    const STORAGE_KEY = 'tsm_swar_detective_prefs_v2';
+    const SHARED_THEME_KEY = 'tsm_studio_theme_v1';
+
+    function cloneDefaultModeSettings() {
+      return {
+        vocals: { ...INSTRUMENT_PROFILES.vocals.defaults },
+        flute:  { ...INSTRUMENT_PROFILES.flute.defaults  },
+        violin: { ...INSTRUMENT_PROFILES.violin.defaults }
+      };
+    }
 
     const state = {
+      theme: 'simple',          // 'simple' | 'dark' | 'analog'
+      instrumentMode: 'vocals', // 'vocals' | 'flute' | 'violin'
+      modeSettings: cloneDefaultModeSettings(),
+
       notationMode: 'indian',   // 'indian' | 'both' | 'sargam_en' | 'western'
-      saPitchClass: 0,          // 0=C .. 11=B (any note can be Sa)
-      saOctave: 4,              // 2..5 (Madhya Sa octave)
+      saPitchClass: 0,          // 0=C .. 11=B
+      saOctave: 4,              // 2..5
       a4Hz: 440,
-      temperament: 'equal',     // 'equal' | 'just'
       scalePreset: 'chromatic',
-      responseMode: 'balanced', // 'fast' | 'balanced' | 'smooth'
-      noiseGateLevel: 3,        // 1..15 (maps to RMS threshold)
-      droneMode: 'sa_pa',       // 'sa_pa' | 'sa_ma' | 'sa_only'
+      droneMode: 'sa_pa',
       droneVolume: 0.35,
 
       // Live engine state
       isListening: false,
       isFrozen: false,
       autoFollowGraph: true,
-      graphSpanSemis: 18,       // vertical window height in semitones
-      graphCenterMidi: 64,      // smoothly tracks current pitch
+      graphSpanSemis: 18,
+      graphCenterMidi: 64,
       isDronePlaying: false,
 
-      // Latest detected values
+      // Live telemetry & damping
       activeNote: null,
+      lockedMidi: null,
       smoothedCents: 0,
       smoothedHz: 0,
+      vuNeedleCents: 0,
+      vuInputLevel: 0,
       lastVoiceTime: 0,
       medianBuf: [],
-      history: [],              // { t, midi, cents, hz, inTune }
+      history: [],
       sessionMinMidi: null,
       sessionMaxMidi: null,
       hoverPos: null
     };
 
+    function getActiveProfile() {
+      return INSTRUMENT_PROFILES[state.instrumentMode] || INSTRUMENT_PROFILES.vocals;
+    }
+
+    function getActiveModeSettings() {
+      if (!state.modeSettings[state.instrumentMode]) {
+        state.modeSettings[state.instrumentMode] = { ...getActiveProfile().defaults };
+      }
+      return state.modeSettings[state.instrumentMode];
+    }
+
     function loadPrefs() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const sharedTheme = localStorage.getItem(SHARED_THEME_KEY);
+        if (['simple', 'dark', 'analog'].includes(sharedTheme)) {
+          state.theme = sharedTheme;
+        }
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tsm_pitch_detector_prefs_v1');
         if (!raw) return;
         const p = JSON.parse(raw);
+        if (['simple', 'dark', 'analog'].includes(p.theme) && !sharedTheme) state.theme = p.theme;
+        if (['vocals', 'flute', 'violin'].includes(p.instrumentMode)) state.instrumentMode = p.instrumentMode;
+        if (p.modeSettings && typeof p.modeSettings === 'object') {
+          ['vocals', 'flute', 'violin'].forEach(m => {
+            if (p.modeSettings[m]) {
+              const ms = p.modeSettings[m];
+              const def = INSTRUMENT_PROFILES[m].defaults;
+              state.modeSettings[m] = {
+                toleranceCents: Math.max(5, Math.min(35, Number(ms.toleranceCents) || def.toleranceCents)),
+                stability: Math.max(1, Math.min(10, Number(ms.stability) || def.stability)),
+                noiseGateLevel: Math.max(1, Math.min(15, Number(ms.noiseGateLevel) || def.noiseGateLevel)),
+                temperament: ['equal', 'just'].includes(ms.temperament) ? ms.temperament : def.temperament
+              };
+            }
+          });
+        }
         if (['indian', 'both', 'sargam_en', 'western'].includes(p.notationMode)) state.notationMode = p.notationMode;
         if (Number.isInteger(p.saPitchClass) && p.saPitchClass >= 0 && p.saPitchClass <= 11) state.saPitchClass = p.saPitchClass;
         if (Number.isInteger(p.saOctave) && p.saOctave >= 2 && p.saOctave <= 5) state.saOctave = p.saOctave;
         if (typeof p.a4Hz === 'number' && p.a4Hz >= 415 && p.a4Hz <= 465) state.a4Hz = p.a4Hz;
-        if (['equal', 'just'].includes(p.temperament)) state.temperament = p.temperament;
         if (SCALE_PRESETS[p.scalePreset]) state.scalePreset = p.scalePreset;
-        if (['fast', 'balanced', 'smooth'].includes(p.responseMode)) state.responseMode = p.responseMode;
-        if (typeof p.noiseGateLevel === 'number' && p.noiseGateLevel >= 1 && p.noiseGateLevel <= 15) state.noiseGateLevel = p.noiseGateLevel;
         if (['sa_pa', 'sa_ma', 'sa_only'].includes(p.droneMode)) state.droneMode = p.droneMode;
         if (typeof p.droneVolume === 'number' && p.droneVolume >= 0.05 && p.droneVolume <= 1) state.droneVolume = p.droneVolume;
       } catch (_) {}
@@ -587,15 +1042,16 @@
 
     function savePrefs() {
       try {
+        localStorage.setItem(SHARED_THEME_KEY, state.theme);
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: state.theme,
+          instrumentMode: state.instrumentMode,
+          modeSettings: state.modeSettings,
           notationMode: state.notationMode,
           saPitchClass: state.saPitchClass,
           saOctave: state.saOctave,
           a4Hz: state.a4Hz,
-          temperament: state.temperament,
           scalePreset: state.scalePreset,
-          responseMode: state.responseMode,
-          noiseGateLevel: state.noiseGateLevel,
           droneMode: state.droneMode,
           droneVolume: state.droneVolume
         }));
@@ -619,15 +1075,17 @@
 
     function getSwaraTargetFreq(swaraIdx, saptakOffset) {
       const saMidi = getSaMidi();
-      if (state.temperament === 'just') {
+      const ms = getActiveModeSettings();
+      if (ms.temperament === 'just') {
         return getSaFreq() * Math.pow(2, saptakOffset) * INDIAN_SWARAS[swaraIdx].justRatio;
       }
       return midiToFreqEqual(saMidi + saptakOffset * 12 + swaraIdx);
     }
 
     function freqToNoteInfo(hz) {
-      if (!hz || !isFinite(hz) || hz < 45 || hz > 2200) return null;
+      if (!hz || !isFinite(hz) || hz < 45 || hz > 3000) return null;
 
+      const ms = getActiveModeSettings();
       const saMidi = getSaMidi();
       const saFreq = getSaFreq();
       const exactMidi = 69 + 12 * Math.log2(hz / state.a4Hz);
@@ -638,8 +1096,7 @@
       let cents = 0;
       let nearestMidi = Math.round(exactMidi);
 
-      if (state.temperament === 'just' && state.notationMode !== 'western') {
-        // Find nearest Shruti/Just pitch across saptaks
+      if (ms.temperament === 'just' && state.notationMode !== 'western') {
         const approxSemiFromSa = 12 * Math.log2(hz / saFreq);
         const baseSaptak = Math.floor(approxSemiFromSa / 12);
         let bestAbsCents = Infinity;
@@ -650,7 +1107,7 @@
             if (Math.abs(c) < bestAbsCents) {
               bestAbsCents = Math.abs(c);
               swaraIdx = s;
-              saptakOffset = sap;
+              saptakOffset = sap || 0;
               targetFreq = tf;
               cents = c;
             }
@@ -665,6 +1122,23 @@
         nearestMidi = saMidi + nearestSemiFromSa;
         targetFreq = midiToFreqEqual(nearestMidi);
         cents = (semiFromSa - nearestSemiFromSa) * 100;
+      }
+
+      // Hysteresis: when voice/flute stability is high, prevent rapid flickering right at the ±50¢ semitone border
+      if (state.lockedMidi !== null && Math.abs(nearestMidi - state.lockedMidi) === 1 && ms.stability >= 5) {
+        const prevTarget = (ms.temperament === 'just' && state.notationMode !== 'western')
+          ? getSwaraTargetFreq((((state.lockedMidi - saMidi) % 12) + 12) % 12, Math.floor((state.lockedMidi - saMidi) / 12))
+          : midiToFreqEqual(state.lockedMidi);
+        const centsFromLocked = 1200 * Math.log2(hz / prevTarget);
+        const stickyMargin = 50 + (ms.stability - 4) * 2.5; // up to ±65¢ stickiness
+        if (Math.abs(centsFromLocked) < stickyMargin) {
+          nearestMidi = state.lockedMidi;
+          const rel = nearestMidi - saMidi;
+          swaraIdx = ((rel % 12) + 12) % 12;
+          saptakOffset = Math.floor(rel / 12) || 0;
+          targetFreq = prevTarget;
+          cents = centsFromLocked;
+        }
       }
 
       const westernPc = ((nearestMidi % 12) + 12) % 12;
@@ -690,23 +1164,16 @@
       };
     }
 
-    // Build crisp Bhatkhande Devanagari HTML glyph (no broken Unicode combining marks)
     function renderSwaraHtml(swaraIdx, saptakOffset = 0, compact = false) {
       const sw = INDIAN_SWARAS[((swaraIdx % 12) + 12) % 12];
       const sap = Math.max(-2, Math.min(2, saptakOffset));
       const topParts = [];
-      if (sw.kind === 'teevra') {
-        topParts.push('<span class="swara-teevra-bar" aria-hidden="true"></span>');
-      }
+      if (sw.kind === 'teevra') topParts.push('<span class="swara-teevra-bar" aria-hidden="true"></span>');
       if (sap > 0) {
-        for (let i = 0; i < sap; i++) {
-          topParts.push('<span class="swara-dot" aria-hidden="true"></span>');
-        }
+        for (let i = 0; i < sap; i++) topParts.push('<span class="swara-dot" aria-hidden="true"></span>');
       }
       const bottomParts = [];
-      if (sw.kind === 'komal') {
-        bottomParts.push('<span class="swara-komal-bar" aria-hidden="true"></span>');
-      }
+      if (sw.kind === 'komal') bottomParts.push('<span class="swara-komal-bar" aria-hidden="true"></span>');
       if (sap < 0) {
         const dots = Array.from({ length: Math.abs(sap) }, () => '<span class="swara-dot" aria-hidden="true"></span>').join('');
         bottomParts.push(`<span class="swara-dots-row" aria-hidden="true">${dots}</span>`);
@@ -733,14 +1200,14 @@
 
       if (state.notationMode === 'western') return wStr;
       if (state.notationMode === 'sargam_en') return `${sw.roman}${sapMark}`;
-      const devaKind = sw.kind === 'komal' ? ' (k)' : (sw.kind === 'teevra' ? ' (T)' : '');
+      const devaKind = sw.kind === 'komal' ? '(k)' : (sw.kind === 'teevra' ? '(T)' : '');
       const devaSap = sap > 0 ? '↑' : (sap < 0 ? '↓' : '');
       if (state.notationMode === 'both') return `${sw.deva}${devaKind}${devaSap} ${wStr}`;
       return `${sw.deva}${devaKind}${devaSap} (${wStr})`;
     }
 
     // =========================================================================
-    // 4. YIN PITCH DETECTION ENGINE (SUB-CENT PRECISION, OCTAVE-SAFE)
+    // 4. YIN PITCH DETECTION ENGINE (INSTRUMENT-AWARE BAND & STABILITY)
     // =========================================================================
     let audioCtx = null;
     let micStream = null;
@@ -748,21 +1215,20 @@
     let analyser = null;
     let timeBuffer = null;
     let rafId = null;
-
-    // Pre-allocated YIN scratch buffer for zero GC pressure at 60fps
     let yinBuffer = null;
 
     function detectPitchYIN(buf, sampleRate) {
       const len = buf.length;
-      // 1. Compute RMS energy for noise gate
+      const profile = getActiveProfile();
+      const ms = getActiveModeSettings();
+
       let rmsSum = 0;
       for (let i = 0; i < len; i++) {
         const v = buf[i];
         rmsSum += v * v;
       }
       const rms = Math.sqrt(rmsSum / len);
-      // Map noiseGateLevel 1..15 to RMS threshold 0.003..0.045
-      const rmsThreshold = 0.002 + (state.noiseGateLevel - 1) * 0.003;
+      const rmsThreshold = 0.002 + (ms.noiseGateLevel - 1) * 0.003;
       if (rms < rmsThreshold) {
         return { hz: -1, rms, clarity: 0 };
       }
@@ -772,11 +1238,9 @@
         yinBuffer = new Float32Array(halfLen);
       }
 
-      // Limit tau search to musical pitch range: 55 Hz (A1) to 1600 Hz (G6)
-      const minTau = Math.max(2, Math.floor(sampleRate / 1600));
-      const maxTau = Math.min(halfLen - 1, Math.ceil(sampleRate / 55));
+      const minTau = Math.max(2, Math.floor(sampleRate / profile.maxHz));
+      const maxTau = Math.min(halfLen - 1, Math.ceil(sampleRate / profile.minHz));
 
-      // Step 2: Squared difference function d(tau)
       yinBuffer[0] = 1;
       let runningSum = 0;
       for (let tau = 1; tau <= maxTau; tau++) {
@@ -787,12 +1251,10 @@
         }
         yinBuffer[tau] = sum;
         runningSum += sum;
-        // Step 3: Cumulative Mean Normalized Difference Function (CMNDF)
         yinBuffer[tau] = runningSum > 0 ? (yinBuffer[tau] * tau) / runningSum : 1;
       }
 
-      // Step 4: Absolute threshold search (prevents sub-harmonic octave errors)
-      const threshold = 0.14;
+      const threshold = profile.yinThreshold;
       let tauEstimate = -1;
       for (let tau = minTau; tau < maxTau; tau++) {
         if (yinBuffer[tau] < threshold) {
@@ -804,7 +1266,6 @@
         }
       }
 
-      // Fallback to global minimum if signal is clean enough (< 0.22)
       if (tauEstimate === -1) {
         let minVal = 1;
         let minIdx = -1;
@@ -814,14 +1275,13 @@
             minIdx = tau;
           }
         }
-        if (minIdx !== -1 && minVal < 0.22) {
+        if (minIdx !== -1 && minVal < threshold + 0.08) {
           tauEstimate = minIdx;
         } else {
           return { hz: -1, rms, clarity: 0 };
         }
       }
 
-      // Step 5: Parabolic interpolation for sub-sample / sub-cent precision
       let betterTau = tauEstimate;
       if (tauEstimate > 1 && tauEstimate < maxTau - 1) {
         const s0 = yinBuffer[tauEstimate - 1];
@@ -830,9 +1290,7 @@
         const denom = 2 * s1 - s2 - s0;
         if (Math.abs(denom) > 1e-9) {
           const shift = (s2 - s0) / (2 * denom);
-          if (Math.abs(shift) < 1) {
-            betterTau = tauEstimate + shift;
-          }
+          if (Math.abs(shift) < 1) betterTau = tauEstimate + shift;
         }
       }
 
@@ -844,12 +1302,8 @@
     function ensureAudioContext() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      if (!audioCtx) {
-        audioCtx = new AC();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
 
@@ -861,22 +1315,19 @@
     function updateDetectorStatusLabel() {
       const el = document.getElementById('detectorStateLabel');
       if (!el) return;
+      const prof = getActiveProfile();
       if (state.isListening) {
-        el.textContent = screenWakeLock ? 'Listening · Screen Awake' : 'Listening · Raw Musical Input';
-        el.className = 'font-semibold text-emerald-400 whitespace-nowrap';
+        el.textContent = screenWakeLock ? `Listening (${prof.shortLabel}) · Screen Awake` : `Listening (${prof.shortLabel})`;
+        el.style.color = 'var(--tune-good)';
       } else {
-        el.textContent = 'Stopped — Tap Start';
-        el.className = 'font-semibold text-slate-400 whitespace-nowrap';
+        el.textContent = 'Ready — Tap Start';
+        el.style.color = 'var(--stage-subtext)';
       }
     }
 
     async function acquireScreenWakeLock() {
-      if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
-        return;
-      }
-      if (document.visibilityState && document.visibilityState !== 'visible') {
-        return;
-      }
+      if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
       if (screenWakeLock && !screenWakeLock.released) {
         updateDetectorStatusLabel();
         return;
@@ -885,9 +1336,7 @@
         const sentinel = await navigator.wakeLock.request('screen');
         screenWakeLock = sentinel;
         sentinel.addEventListener('release', () => {
-          if (screenWakeLock === sentinel) {
-            screenWakeLock = null;
-          }
+          if (screenWakeLock === sentinel) screenWakeLock = null;
           updateDetectorStatusLabel();
         });
         updateDetectorStatusLabel();
@@ -898,25 +1347,18 @@
     }
 
     async function releaseScreenWakeLock(force = false) {
-      if (!force && (state.isListening || state.isDronePlaying)) {
-        return;
-      }
+      if (!force && (state.isListening || state.isDronePlaying)) return;
       if (screenWakeLock) {
         const sentinel = screenWakeLock;
         screenWakeLock = null;
-        try {
-          await sentinel.release();
-        } catch (_) {}
+        try { await sentinel.release(); } catch (_) {}
       }
       updateDetectorStatusLabel();
     }
 
     async function toggleMic() {
-      if (state.isListening) {
-        stopMic();
-      } else {
-        await startMic();
-      }
+      if (state.isListening) stopMic();
+      else await startMic();
     }
 
     async function startMic() {
@@ -925,15 +1367,12 @@
         showMicError('Microphone access is not supported in this browser. Please open in Chrome, Safari, or Edge over HTTPS.');
         return;
       }
-
       try {
         const ctx = ensureAudioContext();
         if (!ctx) {
           showMicError('Web Audio API is unavailable in this browser.');
           return;
         }
-
-        // Request raw musical audio (disable browser voice filters so guitar/vocal sustain is never gated)
         micStream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: false,
@@ -941,7 +1380,6 @@
             autoGainControl: false
           }
         });
-
         micSource = ctx.createMediaStreamSource(micStream);
         analyser = ctx.createAnalyser();
         analyser.fftSize = 4096;
@@ -952,19 +1390,18 @@
         state.isListening = true;
         state.isFrozen = false;
         state.medianBuf = [];
+        state.lockedMidi = null;
         updateMicButtonUI();
         document.getElementById('graphIdleOverlay').classList.add('hidden');
         updateDetectorStatusLabel();
         acquireScreenWakeLock();
 
-        if (!rafId) {
-          rafId = requestAnimationFrame(audioLoop);
-        }
+        if (!rafId) rafId = requestAnimationFrame(audioLoop);
       } catch (err) {
-        console.error('Pitch detector mic error:', err);
+        console.error('Swar Detective mic error:', err);
         let msg = 'Could not access microphone. Please allow microphone permission and try again.';
         if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
-          msg = 'Microphone permission was denied. Tap the lock/mic icon in your browser address bar, allow Microphone, and click Start again.';
+          msg = 'Microphone permission was denied. Allow Microphone in browser settings and tap Start again.';
         } else if (err && err.name === 'NotFoundError') {
           msg = 'No microphone was found on this device.';
         }
@@ -984,6 +1421,8 @@
       }
       analyser = null;
       state.medianBuf = [];
+      state.lockedMidi = null;
+      state.vuInputLevel = 0;
       updateMicButtonUI();
       document.getElementById('inputLevelBar').style.width = '0%';
       updateDetectorStatusLabel();
@@ -997,18 +1436,15 @@
       const icon = document.getElementById('micBtnIcon');
       const freezeBtn = document.getElementById('btnFreezeGraph');
       if (state.isListening) {
-        btn.className = 'min-h-[40px] px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap inline-flex items-center gap-2 cursor-pointer';
+        btn.style.background = '#D93025';
         label.textContent = 'Stop';
         icon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>';
       } else {
-        btn.className = 'min-h-[40px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap inline-flex items-center gap-2 cursor-pointer';
-        label.textContent = 'Start Pitch Detector';
+        btn.style.background = 'var(--accent-primary)';
+        label.textContent = 'Start';
         icon.innerHTML = '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>';
       }
-      freezeBtn.textContent = state.isFrozen ? 'Resume Graph' : 'Freeze';
-      freezeBtn.className = state.isFrozen
-        ? 'min-h-[40px] px-3.5 rounded-xl border border-amber-500/70 bg-amber-500/15 text-amber-300 text-xs font-bold transition whitespace-nowrap'
-        : 'min-h-[40px] px-3.5 rounded-xl border border-slate-700 bg-[#111827] hover:bg-slate-800 text-slate-200 text-xs font-semibold transition whitespace-nowrap';
+      freezeBtn.textContent = state.isFrozen ? 'Resume' : 'Freeze';
     }
 
     // =========================================================================
@@ -1016,33 +1452,31 @@
     // =========================================================================
     const HISTORY_WINDOW_MS = 8500;
 
-    function getSmoothingAlpha() {
-      if (state.responseMode === 'fast') return 0.55;
-      if (state.responseMode === 'smooth') return 0.16;
-      return 0.30; // balanced
-    }
-
     function audioLoop(now) {
       rafId = requestAnimationFrame(audioLoop);
+      const profile = getActiveProfile();
+      const ms = getActiveModeSettings();
 
       if (state.isListening && analyser && timeBuffer && audioCtx) {
         analyser.getFloatTimeDomainData(timeBuffer);
         const { hz, rms, clarity } = detectPitchYIN(timeBuffer, audioCtx.sampleRate);
 
-        // Update input level bar
         const lvlPct = Math.min(100, Math.round(Math.pow(Math.min(1, rms * 5.5), 0.65) * 100));
+        state.vuInputLevel = state.vuInputLevel * 0.72 + (lvlPct / 100) * 0.28;
         document.getElementById('inputLevelBar').style.width = `${lvlPct}%`;
 
-        if (hz > 0 && clarity > 0.72) {
-          // 3-sample median filter to block single-frame octave glitches
+        if (hz > 0 && clarity >= profile.minClarity) {
+          // Adaptive median window based on Stability/Damping slider (1..10 -> 3..9 frames)
+          const medSize = ms.stability <= 3 ? 3 : (ms.stability <= 6 ? 5 : (ms.stability <= 8 ? 7 : 9));
           state.medianBuf.push(hz);
-          if (state.medianBuf.length > 3) state.medianBuf.shift();
+          while (state.medianBuf.length > medSize) state.medianBuf.shift();
           const sorted = [...state.medianBuf].sort((a, b) => a - b);
           const cleanHz = sorted[Math.floor(sorted.length / 2)];
 
-          const alpha = getSmoothingAlpha();
-          // If jump is large (> 1.2 semitones), snap immediately instead of sluggish gliding
-          if (!state.smoothedHz || Math.abs(12 * Math.log2(cleanHz / state.smoothedHz)) > 1.2) {
+          // Stability 1 (fastest 0.62) -> Stability 10 (calmest 0.08)
+          const alpha = Math.max(0.08, 0.66 - ms.stability * 0.058);
+          const jumpSemis = state.smoothedHz ? Math.abs(12 * Math.log2(cleanHz / state.smoothedHz)) : 99;
+          if (!state.smoothedHz || jumpSemis > 1.35) {
             state.smoothedHz = cleanHz;
           } else {
             state.smoothedHz = state.smoothedHz + alpha * (cleanHz - state.smoothedHz);
@@ -1051,10 +1485,10 @@
           const info = freqToNoteInfo(state.smoothedHz);
           if (info) {
             state.activeNote = info;
+            state.lockedMidi = info.nearestMidi;
             state.lastVoiceTime = now;
             state.smoothedCents = info.cents;
 
-            // Update session range
             if (state.sessionMinMidi === null || info.nearestMidi < state.sessionMinMidi) {
               state.sessionMinMidi = info.nearestMidi;
               updateSessionRangeText();
@@ -1064,7 +1498,6 @@
               updateSessionRangeText();
             }
 
-            // Smoothly auto-center graph vertically around voice/instrument
             if (state.autoFollowGraph) {
               const diff = info.exactMidi - state.graphCenterMidi;
               if (Math.abs(diff) > state.graphSpanSemis * 0.34) {
@@ -1087,31 +1520,39 @@
             highlightActiveSwaraInStrip(info.swaraIdx);
           }
         } else {
-          // Record gap marker on silence
           if (!state.isFrozen && state.history.length > 0 && state.history[state.history.length - 1].midi !== null) {
             state.history.push({ t: now, midi: null, cents: 0, hz: 0 });
           }
-          // After 450ms silence, dim readout gently while holding last note briefly
-          if (state.activeNote && (now - state.lastVoiceTime) > 450) {
+          // Hold last vocal/instrument note slightly longer when stability is high
+          const holdMs = 350 + ms.stability * 45;
+          if (state.activeNote && (now - state.lastVoiceTime) > holdMs) {
             renderLiveReadout(state.activeNote, false);
             highlightActiveSwaraInStrip(-1);
           }
         }
 
-        // Prune old history when not frozen
         if (!state.isFrozen && state.history.length > 0) {
           const cutoff = now - HISTORY_WINDOW_MS - 500;
-          while (state.history.length > 0 && state.history[0].t < cutoff) {
-            state.history.shift();
-          }
+          while (state.history.length > 0 && state.history[0].t < cutoff) state.history.shift();
         }
+      } else {
+        state.vuInputLevel *= 0.85;
       }
 
+      // Smooth mechanical VU needle physics
+      const targetNeedle = (state.isListening && state.activeNote && (now - state.lastVoiceTime) < 550)
+        ? Math.max(-50, Math.min(50, state.smoothedCents))
+        : 0;
+      state.vuNeedleCents += (targetNeedle - state.vuNeedleCents) * 0.18;
+
       drawPitchGraph(now);
+      if (state.theme === 'analog') {
+        drawAnalogVuDial(now);
+      }
     }
 
     // =========================================================================
-    // 6. READOUT & CENT METER RENDERING
+    // 6. READOUT, LINEAR METER & ANALOG VU DIAL RENDERING
     // =========================================================================
     function renderLiveReadout(info, isActiveVoice) {
       const primaryEl = document.getElementById('primaryNoteDisplay');
@@ -1121,117 +1562,305 @@
       const centsEl = document.getElementById('centsValue');
       const targetEl = document.getElementById('targetFreqValue');
       const verdictEl = document.getElementById('tuningVerdictText');
+      const analogVerdictEl = document.getElementById('analogVerdictText');
       const needleEl = document.getElementById('centNeedle');
       const fillEl = document.getElementById('centFillBar');
 
+      const ms = getActiveModeSettings();
+      const tol = ms.toleranceCents;
+      const closeLimit = Math.min(45, tol + 12);
+
       if (!info) {
         primaryEl.innerHTML = '—';
-        primaryEl.className = 'text-6xl sm:text-7xl font-extrabold tracking-tight text-slate-500 leading-none select-none font-deva';
+        primaryEl.style.color = 'var(--stage-subtext)';
         secondaryEl.textContent = 'Sing or play a note';
         metaEl.textContent = `Sa = ${WESTERN_NOTES[state.saPitchClass].name}${state.saOctave} (${WESTERN_NOTES[state.saPitchClass].harmonium})`;
         freqEl.textContent = '—';
         centsEl.textContent = '—';
+        centsEl.style.color = 'var(--stage-subtext)';
         targetEl.textContent = '—';
         verdictEl.textContent = 'Waiting for pitch';
-        verdictEl.className = 'font-sans font-bold text-slate-400';
+        verdictEl.style.color = 'var(--stage-subtext)';
+        analogVerdictEl.textContent = 'Waiting for pitch';
+        analogVerdictEl.style.color = 'var(--stage-subtext)';
         needleEl.style.left = '50%';
-        needleEl.className = 'absolute top-0.5 bottom-0.5 w-1.5 -ml-[3px] rounded-full bg-slate-500 transition-all duration-75';
+        needleEl.style.background = 'var(--stage-subtext)';
         fillEl.style.opacity = '0';
         return;
       }
 
       const absCents = Math.abs(info.cents);
-      const isInTune = absCents <= 8;
-      const isClose = absCents > 8 && absCents <= 22;
+      const isInTune = absCents <= tol;
+      const isClose = absCents > tol && absCents <= closeLimit;
 
-      let colorClass = 'text-slate-400';
-      let needleColor = 'bg-slate-400';
-      let fillColor = 'bg-slate-400/30';
-      let verdictText = 'In Tune ✓';
-      let verdictClass = 'font-sans font-bold text-emerald-400';
-
+      let stateColor = 'var(--stage-subtext)';
+      let verdictText = 'Last detected note';
       if (isActiveVoice) {
         if (isInTune) {
-          colorClass = 'text-emerald-400';
-          needleColor = 'bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.75)]';
-          fillColor = 'bg-emerald-500/35';
+          stateColor = 'var(--tune-good)';
           verdictText = 'IN TUNE ✓';
-          verdictClass = 'font-sans font-bold text-emerald-400';
         } else if (isClose) {
-          colorClass = 'text-amber-300';
-          needleColor = 'bg-amber-400';
-          fillColor = 'bg-amber-500/35';
+          stateColor = 'var(--tune-close)';
           verdictText = info.cents < 0 ? 'SLIGHTLY FLAT ♭' : 'SLIGHTLY SHARP ♯';
-          verdictClass = 'font-sans font-bold text-amber-300';
         } else {
-          colorClass = 'text-rose-400';
-          needleColor = 'bg-rose-400';
-          fillColor = 'bg-rose-500/35';
-          verdictText = info.cents < 0 ? 'TOO FLAT ♭' : 'TOO SHARP ♯';
-          verdictClass = 'font-sans font-bold text-rose-400';
+          stateColor = 'var(--tune-bad)';
+          verdictText = info.cents < 0 ? 'FLAT ♭' : 'SHARP ♯';
         }
-      } else {
-        colorClass = 'text-slate-400';
-        needleColor = 'bg-slate-500';
-        fillColor = 'bg-slate-500/20';
-        verdictText = 'Last detected note';
-        verdictClass = 'font-sans font-semibold text-slate-400';
       }
 
-      // Render Primary + Secondary according to selected notationMode
       const sapMarkRoman = info.saptakOffset > 0 ? "'".repeat(Math.min(2, info.saptakOffset)) : (info.saptakOffset < 0 ? '.'.repeat(Math.min(2, -info.saptakOffset)) : '');
 
       if (state.notationMode === 'indian') {
         primaryEl.innerHTML = renderSwaraHtml(info.swaraIdx, info.saptakOffset, false);
-        primaryEl.className = `text-6xl sm:text-7xl font-extrabold tracking-tight leading-none select-none font-deva ${colorClass}`;
         secondaryEl.textContent = `${info.swara.full} · ${info.westernFull}`;
         metaEl.textContent = `${info.saptakName} · ${info.harmoniumName}`;
       } else if (state.notationMode === 'both') {
-        primaryEl.innerHTML = `<span class="inline-flex items-center gap-3">${renderSwaraHtml(info.swaraIdx, info.saptakOffset, false)}<span class="text-slate-600 text-4xl font-light">/</span><span class="font-mono-num text-5xl sm:text-6xl">${info.westernName}<sub class="text-2xl font-bold opacity-80">${info.westernOctave}</sub></span></span>`;
-        primaryEl.className = `text-6xl sm:text-7xl font-extrabold tracking-tight leading-none select-none ${colorClass}`;
+        primaryEl.innerHTML = `<span class="inline-flex items-center gap-3">${renderSwaraHtml(info.swaraIdx, info.saptakOffset, false)}<span class="opacity-40 text-4xl font-light">/</span><span class="font-mono-num text-5xl sm:text-6xl">${info.westernName}<sub class="text-2xl font-bold opacity-80">${info.westernOctave}</sub></span></span>`;
         secondaryEl.textContent = `${info.swara.full} · ${info.saptakName}`;
         metaEl.textContent = `${info.harmoniumName} · Sa = ${WESTERN_NOTES[state.saPitchClass].name}${state.saOctave}`;
       } else if (state.notationMode === 'sargam_en') {
         primaryEl.innerHTML = `<span class="font-mono-num">${info.swara.roman}${sapMarkRoman}</span>`;
-        primaryEl.className = `text-6xl sm:text-7xl font-extrabold tracking-tight leading-none select-none ${colorClass}`;
         secondaryEl.textContent = `${info.swara.full} · ${info.westernFull}`;
         metaEl.textContent = `${info.saptakName} · ${info.harmoniumName}`;
       } else {
-        // Western
         primaryEl.innerHTML = `<span class="font-mono-num">${info.westernName}<span class="text-3xl sm:text-4xl font-bold opacity-75 ml-0.5">${info.westernOctave}</span></span>`;
-        primaryEl.className = `text-6xl sm:text-7xl font-extrabold tracking-tight leading-none select-none ${colorClass}`;
         secondaryEl.textContent = `${info.swara.full} (${info.swara.deva}) · ${info.harmoniumName}`;
         metaEl.textContent = `${info.saptakName} · Sa = ${WESTERN_NOTES[state.saPitchClass].name}${state.saOctave}`;
       }
+      primaryEl.style.color = stateColor;
 
       freqEl.textContent = info.hz.toFixed(1);
       const sign = info.cents >= 0 ? '+' : '';
       centsEl.textContent = `${sign}${info.cents.toFixed(1)}¢`;
-      centsEl.className = `mt-0.5 font-mono-num text-sm sm:text-base font-bold ${isActiveVoice ? colorClass : 'text-slate-400'}`;
+      centsEl.style.color = stateColor;
       targetEl.textContent = info.targetFreq.toFixed(1);
       verdictEl.textContent = verdictText;
-      verdictEl.className = verdictClass;
+      verdictEl.style.color = stateColor;
+      analogVerdictEl.textContent = verdictText;
+      analogVerdictEl.style.color = stateColor;
 
-      // Update Cent Needle (-50..+50 -> 2%..98%)
       const clamped = Math.max(-50, Math.min(50, info.cents));
       const pct = 50 + (clamped / 50) * 48;
       needleEl.style.left = `${pct}%`;
-      needleEl.className = `absolute top-0.5 bottom-0.5 w-1.5 -ml-[3px] rounded-full transition-all duration-75 ${needleColor}`;
+      needleEl.style.background = stateColor;
 
-      // Deviation fill bar between 50% and needle
       const widthPct = Math.abs(pct - 50);
-      fillEl.className = `absolute top-1.5 bottom-1.5 rounded-sm ${fillColor}`;
-      fillEl.style.opacity = isActiveVoice ? '1' : '0.35';
+      fillEl.style.background = stateColor;
+      fillEl.style.opacity = isActiveVoice ? '0.28' : '0.12';
       fillEl.style.left = `${Math.min(50, pct)}%`;
       fillEl.style.width = `${widthPct}%`;
     }
 
+    function updateToleranceBandUI() {
+      const ms = getActiveModeSettings();
+      const tol = ms.toleranceCents;
+      const band = document.getElementById('toleranceZoneBand');
+      if (band) {
+        const halfWidthPct = Math.min(48, (tol / 50) * 48);
+        band.style.left = `${50 - halfWidthPct}%`;
+        band.style.width = `${halfWidthPct * 2}%`;
+      }
+      const legend = document.getElementById('legendToleranceText');
+      if (legend) legend.textContent = `In Tune ≤ ±${tol}¢`;
+    }
+
+    // Authentic Analog VU / Swar Meter Canvas
+    function drawAnalogVuDial(now) {
+      const c = document.getElementById('analogVuCanvas');
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const tw = Math.floor(rect.width * dpr);
+      const th = Math.floor(rect.height * dpr);
+      if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
+
+      const ctx = c.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W * 0.5;
+      const cy = H * 1.06;
+      const R = Math.min(W * 0.44, H * 0.92);
+      const minAng = -Math.PI * 0.78; // -50¢
+      const maxAng = -Math.PI * 0.22; // +50¢
+      const centsToAng = (cents) => {
+        const t = (Math.max(-50, Math.min(50, cents)) + 50) / 100;
+        return minAng + t * (maxAng - minAng);
+      };
+
+      const tol = getActiveModeSettings().toleranceCents;
+
+      // Outer arc track
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(185, 28, 28, 0.28)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - 10, minAng, maxAng);
+      ctx.stroke();
+
+      // In-tune green tolerance arc
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = 'rgba(22, 134, 74, 0.48)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - 10, centsToAng(-tol), centsToAng(tol));
+      ctx.stroke();
+
+      // Ticks & numeric cent scale
+      for (let val = -50; val <= 50; val += 5) {
+        const ang = centsToAng(val);
+        const major = val % 25 === 0 || val === 0;
+        const inner = R - (major ? 22 : 16);
+        const outer = R - 5;
+        ctx.strokeStyle = val === 0 ? '#15803D' : (Math.abs(val) > tol ? '#991B1B' : '#2C2318');
+        ctx.lineWidth = major ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
+        ctx.lineTo(cx + Math.cos(ang) * outer, cy + Math.sin(ang) * outer);
+        ctx.stroke();
+
+        if (major) {
+          ctx.fillStyle = val === 0 ? '#15803D' : (Math.abs(val) > tol ? '#991B1B' : '#3E3224');
+          ctx.font = `700 10px 'JetBrains Mono', monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const lr = R - 31;
+          const lbl = val === 0 ? '0' : (val > 0 ? `+${val}` : `${val}`);
+          ctx.fillText(lbl, cx + Math.cos(ang) * lr, cy + Math.sin(ang) * lr);
+        }
+      }
+
+      // Vintage center badge text
+      ctx.fillStyle = '#5C4B37';
+      ctx.font = `800 11px 'Plus Jakarta Sans', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('SWAR · VU', cx, H * 0.62);
+
+      // Subtle bottom input VU strip inside dial
+      const barW = Math.min(120, W * 0.42);
+      const bx = cx - barW / 2;
+      const by = H * 0.74;
+      ctx.fillStyle = 'rgba(62, 50, 36, 0.14)';
+      ctx.fillRect(bx, by, barW, 4);
+      ctx.fillStyle = state.vuInputLevel > 0.82 ? '#B91C1C' : '#B45309';
+      ctx.fillRect(bx, by, barW * Math.min(1, state.vuInputLevel), 4);
+
+      // Mechanical damped needle
+      const needleAng = centsToAng(state.vuNeedleCents);
+      const isLive = state.isListening && state.activeNote && (now - state.lastVoiceTime) < 500;
+      const needleLen = R - 4;
+      // Needle shadow
+      ctx.strokeStyle = 'rgba(30, 20, 10, 0.22)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cx + 2, cy);
+      ctx.lineTo(cx + 2 + Math.cos(needleAng) * needleLen, cy + 2 + Math.sin(needleAng) * needleLen);
+      ctx.stroke();
+
+      // Main needle
+      ctx.strokeStyle = isLive && Math.abs(state.vuNeedleCents) <= tol ? '#15803D' : '#1E1915';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(needleAng) * needleLen, cy + Math.sin(needleAng) * needleLen);
+      ctx.stroke();
+
+      // Brass pivot cap
+      ctx.fillStyle = '#2B2219';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#D4AF37';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
     // =========================================================================
-    // 7. HIGH-DPI SCROLLING PITCH GRAPH (WITH BHATKHANDE VECTOR SWARA LABELS)
+    // 7. HIGH-DPI SCROLLING PITCH GRAPH (THEME-AWARE: SIMPLE / DARK / ANALOG)
     // =========================================================================
     const canvas = document.getElementById('pitchGraphCanvas');
     const ctx2d = canvas.getContext('2d');
     let lastDrawTime = performance.now();
+
+    function getGraphPalette() {
+      if (state.theme === 'simple') {
+        return {
+          bg: '#FFFFFF',
+          timeGrid: 'rgba(60, 64, 67, 0.08)',
+          saBand: 'rgba(30, 142, 62, 0.09)',
+          saLine: 'rgba(30, 142, 62, 0.55)',
+          paLine: 'rgba(26, 115, 232, 0.35)',
+          scaleLine: 'rgba(60, 64, 67, 0.16)',
+          offScaleLine: 'rgba(60, 64, 67, 0.06)',
+          saText: '#1E8E3E',
+          paText: '#1A73E8',
+          scaleText: '#202124',
+          offScaleText: '#9AA0A6',
+          axisSep: '#DADCE0',
+          good: '#1E8E3E',
+          close: '#E37400',
+          bad: '#D93025',
+          dotStroke: '#FFFFFF',
+          crosshair: 'rgba(32, 33, 36, 0.28)',
+          tipBg: 'rgba(32, 33, 36, 0.92)',
+          tipBorder: '#5F6368',
+          tipText: '#FFFFFF'
+        };
+      }
+      if (state.theme === 'analog') {
+        return {
+          bg: '#16130F',
+          timeGrid: 'rgba(217, 179, 114, 0.09)',
+          saBand: 'rgba(217, 119, 6, 0.11)',
+          saLine: 'rgba(245, 158, 11, 0.55)',
+          paLine: 'rgba(217, 179, 114, 0.32)',
+          scaleLine: 'rgba(217, 179, 114, 0.18)',
+          offScaleLine: 'rgba(217, 179, 114, 0.06)',
+          saText: '#F59E0B',
+          paText: '#E2C799',
+          scaleText: '#F5ECD7',
+          offScaleText: '#6F5E49',
+          axisSep: 'rgba(217, 179, 114, 0.25)',
+          good: '#4ADE80',
+          close: '#F59E0B',
+          bad: '#EF4444',
+          dotStroke: '#F5ECD7',
+          crosshair: 'rgba(245, 236, 215, 0.3)',
+          tipBg: 'rgba(30, 24, 18, 0.94)',
+          tipBorder: '#8B7355',
+          tipText: '#F5ECD7'
+        };
+      }
+      // Studio Dark
+      return {
+        bg: '#060A14',
+        timeGrid: 'rgba(148, 163, 184, 0.08)',
+        saBand: 'rgba(16, 185, 129, 0.07)',
+        saLine: 'rgba(52, 211, 153, 0.45)',
+        paLine: 'rgba(56, 189, 248, 0.28)',
+        scaleLine: 'rgba(148, 163, 184, 0.17)',
+        offScaleLine: 'rgba(148, 163, 184, 0.06)',
+        saText: '#34D399',
+        paText: '#7DD3FC',
+        scaleText: '#CBD5E1',
+        offScaleText: '#475569',
+        axisSep: 'rgba(148, 163, 184, 0.22)',
+        good: '#10B981',
+        close: '#F59E0B',
+        bad: '#F43F5E',
+        dotStroke: '#FFFFFF',
+        crosshair: 'rgba(226, 232, 240, 0.28)',
+        tipBg: 'rgba(15, 23, 42, 0.92)',
+        tipBorder: 'rgba(148, 163, 184, 0.35)',
+        tipText: '#F8FAFC'
+      };
+    }
 
     function resizeCanvasIfNeeded() {
       const rect = canvas.getBoundingClientRect();
@@ -1247,9 +1876,6 @@
 
     function isMidiInSelectedScale(midi) {
       const preset = SCALE_PRESETS[state.scalePreset] || SCALE_PRESETS.chromatic;
-      if (preset.guitarMidi) {
-        return preset.guitarMidi.includes(midi);
-      }
       const saMidi = getSaMidi();
       const swIdx = (((midi - saMidi) % 12) + 12) % 12;
       return preset.swaras.includes(swIdx);
@@ -1265,7 +1891,6 @@
       c.textBaseline = 'middle';
       c.fillText(sw.deva, x, y);
 
-      // Komal underline
       if (sw.kind === 'komal') {
         c.lineWidth = 1.6;
         c.beginPath();
@@ -1273,7 +1898,6 @@
         c.lineTo(x + 7, y + fontSize * 0.56);
         c.stroke();
       }
-      // Teevra vertical bar above
       if (sw.kind === 'teevra') {
         c.lineWidth = 1.6;
         c.beginPath();
@@ -1281,7 +1905,6 @@
         c.lineTo(x, y - fontSize * 0.98);
         c.stroke();
       }
-      // Taar Saptak dots above
       if (sap > 0) {
         const count = Math.min(2, sap);
         const dotY = sw.kind === 'teevra' ? (y - fontSize * 1.12) : (y - fontSize * 0.72);
@@ -1292,7 +1915,6 @@
           c.fill();
         }
       }
-      // Mandra Saptak dots below
       if (sap < 0) {
         const count = Math.min(2, -sap);
         const dotY = sw.kind === 'komal' ? (y + fontSize * 0.85) : (y + fontSize * 0.68);
@@ -1308,16 +1930,16 @@
 
     function drawPitchGraph(now) {
       const { w, h, dpr } = resizeCanvasIfNeeded();
-      if (!state.isFrozen) {
-        lastDrawTime = now;
-      }
+      if (!state.isFrozen) lastDrawTime = now;
       const refNow = lastDrawTime;
+      const pal = getGraphPalette();
+      const tol = getActiveModeSettings().toleranceCents;
+      const closeLimit = Math.min(45, tol + 12);
 
       ctx2d.save();
       ctx2d.scale(dpr, dpr);
 
-      // Background
-      ctx2d.fillStyle = '#060A14';
+      ctx2d.fillStyle = pal.bg;
       ctx2d.fillRect(0, 0, w, h);
 
       const leftAxisW = state.notationMode === 'both' ? 76 : 56;
@@ -1332,8 +1954,8 @@
       const maxMidi = state.graphCenterMidi + halfSpan;
       const midiToY = (m) => topPad + ((maxMidi - m) / (maxMidi - minMidi)) * plotH;
 
-      // Vertical time gridlines (every 2 seconds)
-      ctx2d.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      // Vertical time gridlines
+      ctx2d.strokeStyle = pal.timeGrid;
       ctx2d.lineWidth = 1;
       for (let sec = 2; sec <= 8; sec += 2) {
         const x = leftAxisW + plotW * (1 - (sec * 1000) / HISTORY_WINDOW_MS);
@@ -1343,11 +1965,11 @@
         ctx2d.stroke();
       }
 
-      // Horizontal pitch guide lines & Y-axis labels
       const saMidi = getSaMidi();
       const firstIntMidi = Math.ceil(minMidi);
       const lastIntMidi = Math.floor(maxMidi);
       const rowPx = plotH / state.graphSpanSemis;
+      const tolBandPx = rowPx * (tol / 100);
 
       for (let m = firstIntMidi; m <= lastIntMidi; m++) {
         const y = midiToY(m);
@@ -1358,47 +1980,42 @@
         const isPa = swIdx === 7;
         const inScale = isMidiInSelectedScale(m);
 
-        // Subtle green tolerance band on Sa and scale notes
         if (isSa) {
-          ctx2d.fillStyle = 'rgba(16, 185, 129, 0.07)';
-          ctx2d.fillRect(leftAxisW, y - rowPx * 0.14, plotW, rowPx * 0.28);
+          ctx2d.fillStyle = pal.saBand;
+          ctx2d.fillRect(leftAxisW, y - tolBandPx, plotW, tolBandPx * 2);
         }
 
-        // Guide line
         ctx2d.beginPath();
         if (isSa) {
-          ctx2d.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+          ctx2d.strokeStyle = pal.saLine;
           ctx2d.lineWidth = 1.4;
         } else if (isPa && inScale) {
-          ctx2d.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+          ctx2d.strokeStyle = pal.paLine;
           ctx2d.lineWidth = 1.1;
         } else if (inScale) {
-          ctx2d.strokeStyle = 'rgba(148, 163, 184, 0.17)';
+          ctx2d.strokeStyle = pal.scaleLine;
           ctx2d.lineWidth = 1;
         } else {
-          ctx2d.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+          ctx2d.strokeStyle = pal.offScaleLine;
           ctx2d.lineWidth = 1;
         }
         ctx2d.moveTo(leftAxisW, y);
         ctx2d.lineTo(leftAxisW + plotW, y);
         ctx2d.stroke();
 
-        // Decide whether to label this line (avoid overlapping if zoomed far out)
         const showLabel = rowPx >= 15 || inScale || isSa || isPa;
         if (!showLabel) continue;
 
         const wPc = ((m % 12) + 12) % 12;
         const wOct = Math.floor(m / 12) - 1;
         const wLabel = `${WESTERN_NOTES[wPc].name}${wOct}`;
-        const labelColor = isSa
-          ? '#34D399'
-          : (isPa && inScale ? '#7DD3FC' : (inScale ? '#CBD5E1' : '#475569'));
+        const labelColor = isSa ? pal.saText : (isPa && inScale ? pal.paText : (inScale ? pal.scaleText : pal.offScaleText));
 
         if (state.notationMode === 'indian') {
           drawBhatkhandeCanvasLabel(ctx2d, leftAxisW * 0.5, y, swIdx, sap, labelColor, Math.min(13, Math.max(10, rowPx * 0.65)));
         } else if (state.notationMode === 'both') {
           drawBhatkhandeCanvasLabel(ctx2d, 22, y, swIdx, sap, labelColor, Math.min(12, Math.max(10, rowPx * 0.6)));
-          ctx2d.fillStyle = isSa ? '#34D399' : (inScale ? '#94A3B8' : '#475569');
+          ctx2d.fillStyle = isSa ? pal.saText : (inScale ? pal.scaleText : pal.offScaleText);
           ctx2d.font = `600 10px 'JetBrains Mono', monospace`;
           ctx2d.textAlign = 'right';
           ctx2d.textBaseline = 'middle';
@@ -1419,15 +2036,14 @@
         }
       }
 
-      // Axis separator line
-      ctx2d.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx2d.strokeStyle = pal.axisSep;
       ctx2d.lineWidth = 1;
       ctx2d.beginPath();
       ctx2d.moveTo(leftAxisW, topPad);
       ctx2d.lineTo(leftAxisW, topPad + plotH);
       ctx2d.stroke();
 
-      // Draw scrolling pitch history curve
+      // Scrolling pitch curve
       ctx2d.save();
       ctx2d.beginPath();
       ctx2d.rect(leftAxisW, topPad, plotW, plotH);
@@ -1437,22 +2053,16 @@
       let prevPt = null;
       for (let i = 0; i < pts.length; i++) {
         const pt = pts[i];
-        if (pt.midi === null) {
-          prevPt = null;
-          continue;
-        }
+        if (pt.midi === null) { prevPt = null; continue; }
         const ageMs = refNow - pt.t;
-        if (ageMs < -100 || ageMs > HISTORY_WINDOW_MS) {
-          prevPt = null;
-          continue;
-        }
+        if (ageMs < -100 || ageMs > HISTORY_WINDOW_MS) { prevPt = null; continue; }
         const x = leftAxisW + plotW * (1 - ageMs / HISTORY_WINDOW_MS);
         const y = midiToY(pt.midi);
 
         const absC = Math.abs(pt.cents);
-        const segColor = absC <= 8 ? '#10B981' : (absC <= 22 ? '#F59E0B' : '#F43F5E');
+        const segColor = absC <= tol ? pal.good : (absC <= closeLimit ? pal.close : pal.bad);
 
-        if (prevPt && (pt.t - prevPt.t) < 220 && Math.abs(pt.midi - prevPt.midi) < 4) {
+        if (prevPt && (pt.t - prevPt.t) < 240 && Math.abs(pt.midi - prevPt.midi) < 4) {
           ctx2d.strokeStyle = segColor;
           ctx2d.lineWidth = 3;
           ctx2d.lineCap = 'round';
@@ -1466,25 +2076,24 @@
           ctx2d.arc(x, y, 2.2, 0, Math.PI * 2);
           ctx2d.fill();
         }
-        prevPt = { x, y, t: pt.t, midi: pt.midi, color: segColor };
+        prevPt = { x, y, t: pt.t, midi: pt.midi };
       }
 
-      // Live glowing cursor dot on the right edge if actively voicing
-      if (state.isListening && state.activeNote && (refNow - state.lastVoiceTime) < 250 && !state.isFrozen) {
+      if (state.isListening && state.activeNote && (refNow - state.lastVoiceTime) < 260 && !state.isFrozen) {
         const y = midiToY(state.activeNote.exactMidi);
-        const x = leftAxisW + plotW - 2;
+        const x = leftAxisW + plotW - 3;
         const absC = Math.abs(state.activeNote.cents);
-        const dotColor = absC <= 8 ? '#34D399' : (absC <= 22 ? '#FBBF24' : '#FB7185');
+        const dotColor = absC <= tol ? pal.good : (absC <= closeLimit ? pal.close : pal.bad);
         ctx2d.fillStyle = dotColor;
         ctx2d.beginPath();
         ctx2d.arc(x, y, 5.5, 0, Math.PI * 2);
         ctx2d.fill();
-        ctx2d.strokeStyle = '#FFFFFF';
+        ctx2d.strokeStyle = pal.dotStroke;
         ctx2d.lineWidth = 1.5;
         ctx2d.stroke();
       }
 
-      // Crosshair hover probe (precision inspection when hovering or touching frozen graph)
+      // Crosshair hover probe
       if (state.hoverPos && state.hoverPos.x >= leftAxisW && state.hoverPos.x <= leftAxisW + plotW) {
         const hx = state.hoverPos.x;
         const hy = state.hoverPos.y;
@@ -1492,7 +2101,7 @@
         const hoverHz = midiToFreqEqual(hoverMidi);
         const hoverInfo = freqToNoteInfo(hoverHz);
 
-        ctx2d.strokeStyle = 'rgba(226, 232, 240, 0.28)';
+        ctx2d.strokeStyle = pal.crosshair;
         ctx2d.setLineDash([4, 4]);
         ctx2d.lineWidth = 1;
         ctx2d.beginPath();
@@ -1507,14 +2116,14 @@
           const tw = ctx2d.measureText(label).width + 14;
           const bx = Math.min(leftAxisW + plotW - tw - 6, Math.max(leftAxisW + 6, hx + 10));
           const by = Math.max(topPad + 4, hy - 26);
-          ctx2d.fillStyle = 'rgba(15, 23, 42, 0.92)';
-          ctx2d.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx2d.fillStyle = pal.tipBg;
+          ctx2d.strokeStyle = pal.tipBorder;
           ctx2d.lineWidth = 1;
           ctx2d.beginPath();
           ctx2d.roundRect(bx, by, tw, 22, 6);
           ctx2d.fill();
           ctx2d.stroke();
-          ctx2d.fillStyle = '#F8FAFC';
+          ctx2d.fillStyle = pal.tipText;
           ctx2d.textAlign = 'left';
           ctx2d.textBaseline = 'middle';
           ctx2d.fillText(label, bx + 7, by + 11);
@@ -1525,7 +2134,6 @@
       ctx2d.restore();
     }
 
-    // Canvas hover / drag-to-scroll-vertically support
     let isDraggingGraph = false;
     let dragStartY = 0;
     let dragStartCenterMidi = 64;
@@ -1566,7 +2174,6 @@
       masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
       masterGain.gain.exponentialRampToValueAtTime(Math.max(0.01, state.droneVolume * 0.22), ctx.currentTime + 0.35);
 
-      // Gentle warm low-pass filter for mellow tanpura timbre
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.value = 1150;
@@ -1577,8 +2184,8 @@
 
       const saHz = getSaFreq();
       const saLowHz = saHz / 2;
-      const paHz = getSwaraTargetFreq(7, 0); // Pa
-      const maHz = getSwaraTargetFreq(5, 0); // Ma
+      const paHz = getSwaraTargetFreq(7, 0);
+      const maHz = getSwaraTargetFreq(5, 0);
 
       const voices = [
         { freq: saLowHz, type: 'sawtooth', gain: 0.22, detune: 0 },
@@ -1608,7 +2215,6 @@
         oscs.push(osc);
       });
 
-      // Subtle organic tanpura shimmer LFO on filter cutoff
       const lfo = ctx.createOscillator();
       const lfoGain = ctx.createGain();
       lfo.frequency.value = 0.28;
@@ -1678,7 +2284,7 @@
       osc1.type = 'triangle';
       osc1.frequency.value = freq;
       osc2.type = 'sine';
-      osc2.frequency.value = freq * 2; // subtle harmonic warmth
+      osc2.frequency.value = freq * 2;
 
       const g2 = ctx.createGain();
       g2.gain.value = 0.18;
@@ -1701,7 +2307,6 @@
       osc1.stop(now + 1.2);
       osc2.stop(now + 1.2);
 
-      // Flash card visual feedback
       const btn = document.querySelector(`[data-swara-card="${swaraIdx}"]`);
       if (btn) {
         btn.classList.add('ring-2', 'ring-emerald-500');
@@ -1710,22 +2315,192 @@
     }
 
     // =========================================================================
-    // 9. UI CONTROLS & DYNAMIC RENDERERS
+    // 9. THEME, RETRO PICKUP SELECTOR & INSTRUMENT-SPECIFIC CONTROLS
+    // =========================================================================
+    function setTheme(themeId) {
+      if (!['simple', 'dark', 'analog'].includes(themeId)) return;
+      state.theme = themeId;
+      document.body.setAttribute('data-theme', themeId);
+
+      // Show Analog VU dial in Analog mode, linear meter in Simple/Dark
+      const linearWrap = document.getElementById('linearCentMeterWrap');
+      const analogWrap = document.getElementById('analogVuMeterWrap');
+      if (themeId === 'analog') {
+        linearWrap.classList.add('hidden');
+        analogWrap.classList.remove('hidden');
+      } else {
+        linearWrap.classList.remove('hidden');
+        analogWrap.classList.add('hidden');
+      }
+
+      // Style theme switch bar cleanly per theme
+      const bar = document.getElementById('themeSwitchBar');
+      if (bar) {
+        bar.style.background = themeId === 'dark' ? '#1E293B' : (themeId === 'analog' ? '#2E2720' : '#F1F3F4');
+        bar.style.borderColor = themeId === 'dark' ? '#334155' : (themeId === 'analog' ? '#5E4D38' : '#DADCE0');
+      }
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        const active = btn.dataset.themeBtn === themeId;
+        if (active) {
+          btn.style.background = themeId === 'dark' ? '#F8FAFC' : (themeId === 'analog' ? '#F5ECD7' : '#FFFFFF');
+          btn.style.color = themeId === 'simple' ? '#1A73E8' : '#111827';
+          btn.style.boxShadow = '0 1px 2px rgba(0,0,0,0.12)';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = themeId === 'simple' ? '#5F6368' : '#CBD5E1';
+          btn.style.boxShadow = 'none';
+        }
+      });
+
+      updateNotationButtonsUI();
+      updateSaOctaveButtonsUI();
+      updateDroneUI();
+      updateMicButtonUI();
+      updateAutoFollowBtnUI();
+      updateDetectorStatusLabel();
+      renderSaSelectorGrid();
+      renderSwaraStrip();
+      savePrefs();
+    }
+
+    function handlePickupSlotClick(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const rel = (e.clientX - rect.left) / Math.max(1, rect.width);
+      if (rel < 0.34) setInstrumentMode('vocals');
+      else if (rel < 0.67) setInstrumentMode('flute');
+      else setInstrumentMode('violin');
+    }
+
+    function setInstrumentMode(mode) {
+      if (!INSTRUMENT_PROFILES[mode]) return;
+      state.instrumentMode = mode;
+      state.medianBuf = [];
+      state.lockedMidi = null;
+      syncInstrumentModeUI();
+      savePrefs();
+      if (state.isDronePlaying) startDrone();
+      if (state.activeNote) {
+        state.activeNote = freqToNoteInfo(state.activeNote.hz);
+        renderLiveReadout(state.activeNote, state.isListening && (performance.now() - state.lastVoiceTime) < 450);
+      }
+    }
+
+    function syncInstrumentModeUI() {
+      const prof = getActiveProfile();
+      const ms = getActiveModeSettings();
+
+      // Update retro pickup blade lever angle & active label
+      const lever = document.getElementById('pickupLever');
+      if (lever) lever.setAttribute('data-pos', state.instrumentMode);
+      document.querySelectorAll('.pickup-lbl-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.inst === state.instrumentMode);
+      });
+
+      // Update active mode labels & sliders
+      document.getElementById('activeInstrumentTitle').textContent = prof.title;
+      document.getElementById('activeInstrumentDesc').textContent = `${prof.clarityDesc} · ${prof.minHz}–${prof.maxHz} Hz · Tolerance ±${ms.toleranceCents}¢`;
+      document.getElementById('calibrationPanelTitle').textContent = `${prof.shortLabel} Calibration`;
+      document.getElementById('noiseGateTitle').textContent = prof.gateLabel;
+
+      document.getElementById('toleranceSlider').value = ms.toleranceCents;
+      document.getElementById('toleranceValueLabel').textContent = `±${ms.toleranceCents}¢`;
+      document.getElementById('stabilitySlider').value = ms.stability;
+      document.getElementById('stabilityValueLabel').textContent = `${ms.stability} / 10`;
+      document.getElementById('temperamentSelect').value = ms.temperament;
+      document.getElementById('noiseGateSlider').value = ms.noiseGateLevel;
+
+      const ng = ms.noiseGateLevel;
+      document.getElementById('noiseGateLabel').textContent = ng <= 3 ? 'Low' : (ng <= 7 ? 'Medium' : 'High');
+
+      document.getElementById('modeAcousticFoot').innerHTML = `
+        <span>Band: ${prof.minHz} – ${prof.maxHz} Hz</span>
+        <span aria-hidden="true">·</span>
+        <span>${prof.clarityDesc}</span>
+        <span aria-hidden="true">·</span>
+        <span>Settings saved per pickup mode</span>
+      `;
+
+      updateToleranceBandUI();
+      updateDetectorStatusLabel();
+      renderSwaraStrip();
+    }
+
+    function setModeTolerance(val) {
+      const ms = getActiveModeSettings();
+      ms.toleranceCents = Math.max(5, Math.min(35, Number(val) || 12));
+      document.getElementById('toleranceValueLabel').textContent = `±${ms.toleranceCents}¢`;
+      const prof = getActiveProfile();
+      document.getElementById('activeInstrumentDesc').textContent = `${prof.clarityDesc} · ${prof.minHz}–${prof.maxHz} Hz · Tolerance ±${ms.toleranceCents}¢`;
+      updateToleranceBandUI();
+      savePrefs();
+    }
+
+    function setModeStability(val) {
+      const ms = getActiveModeSettings();
+      ms.stability = Math.max(1, Math.min(10, Number(val) || 5));
+      document.getElementById('stabilityValueLabel').textContent = `${ms.stability} / 10`;
+      state.medianBuf = [];
+      savePrefs();
+    }
+
+    function setTemperament(val) {
+      const ms = getActiveModeSettings();
+      ms.temperament = val === 'just' ? 'just' : 'equal';
+      savePrefs();
+      renderSwaraStrip();
+      if (state.isDronePlaying) startDrone();
+      if (state.activeNote) {
+        state.activeNote = freqToNoteInfo(state.activeNote.hz);
+        renderLiveReadout(state.activeNote, state.isListening && (performance.now() - state.lastVoiceTime) < 450);
+      }
+    }
+
+    function setNoiseGate(val) {
+      const ms = getActiveModeSettings();
+      const n = Math.max(1, Math.min(15, Number(val) || 3));
+      ms.noiseGateLevel = n;
+      document.getElementById('noiseGateLabel').textContent = n <= 3 ? 'Low' : (n <= 7 ? 'Medium' : 'High');
+      savePrefs();
+    }
+
+    function resetCurrentModeDefaults() {
+      const prof = getActiveProfile();
+      state.modeSettings[state.instrumentMode] = { ...prof.defaults };
+      state.a4Hz = 440;
+      document.getElementById('a4Input').value = 440;
+      syncInstrumentModeUI();
+      updateHeaderAndMeta();
+      savePrefs();
+      if (state.isDronePlaying) startDrone();
+    }
+
+    // =========================================================================
+    // 10. SA SELECTOR, SWARA STRIP & HEADER UPDATES
     // =========================================================================
     function renderSaSelectorGrid() {
       const grid = document.getElementById('saSelectorGrid');
+      const isDark = state.theme === 'dark';
+      const isAnalog = state.theme === 'analog';
       grid.innerHTML = WESTERN_NOTES.map(n => {
         const isActive = n.idx === state.saPitchClass;
-        const baseCls = isActive
-          ? 'bg-[#0F172A] text-white border-[#0F172A]'
-          : (n.isBlack
-              ? 'bg-slate-100 hover:bg-slate-200/80 text-slate-900 border-slate-300'
-              : 'bg-white hover:bg-slate-50 text-[#0F172A] border-slate-200');
+        let styleStr = '';
+        if (isActive) {
+          styleStr = isDark
+            ? 'background:#10B981;color:#052E16;border-color:#10B981;'
+            : (isAnalog ? 'background:#7C2D12;color:#FEF3C7;border-color:#7C2D12;' : 'background:#1A73E8;color:#FFFFFF;border-color:#1A73E8;');
+        } else {
+          styleStr = isDark
+            ? (n.isBlack ? 'background:#1E293B;color:#F8FAFC;border-color:#334155;' : 'background:#090E1A;color:#E2E8F0;border-color:#1E293B;')
+            : (isAnalog
+                ? (n.isBlack ? 'background:#E6D9C0;color:#221C16;border-color:#BBA685;' : 'background:#FBF7EE;color:#221C16;border-color:#D5C5AA;')
+                : (n.isBlack ? 'background:#F1F3F4;color:#202124;border-color:#DADCE0;' : 'background:#FFFFFF;color:#202124;border-color:#DADCE0;'));
+        }
         return `
           <button type="button" onclick="setSaPitchClass(${n.idx})"
-            class="min-h-[50px] px-1.5 py-1.5 rounded-xl border transition flex flex-col items-center justify-center cursor-pointer ${baseCls}">
+            style="${styleStr}"
+            class="min-h-[48px] px-1.5 py-1.5 rounded-xl border transition flex flex-col items-center justify-center cursor-pointer hover:opacity-90">
             <span class="font-mono-num text-sm font-extrabold leading-tight">${n.name}</span>
-            <span class="text-[10px] leading-tight mt-0.5 ${isActive ? 'text-emerald-300 font-semibold' : 'text-slate-500'}">${n.harmonium}</span>
+            <span class="text-[10px] leading-tight mt-0.5 ${isActive ? 'opacity-90 font-semibold' : 'opacity-65'}">${n.harmonium}</span>
           </button>
         `;
       }).join('');
@@ -1734,38 +2509,43 @@
     function renderSwaraStrip() {
       const grid = document.getElementById('swaraStripGrid');
       const preset = SCALE_PRESETS[state.scalePreset] || SCALE_PRESETS.chromatic;
-      const saMidi = getSaMidi();
+      const isDark = state.theme === 'dark';
+      const isAnalog = state.theme === 'analog';
 
       grid.innerHTML = INDIAN_SWARAS.map(sw => {
         const wPc = (state.saPitchClass + sw.idx) % 12;
         const wNote = WESTERN_NOTES[wPc];
-        const midi = saMidi + sw.idx;
-        const inScale = preset.guitarMidi
-          ? preset.guitarMidi.some(gm => (gm % 12) === wPc)
-          : preset.swaras.includes(sw.idx);
+        const inScale = preset.swaras.includes(sw.idx);
         const hz = getSwaraTargetFreq(sw.idx, 0);
 
-        const opacityCls = inScale ? 'opacity-100' : 'opacity-40';
-        const borderCls = sw.idx === 0
-          ? 'border-emerald-300 bg-emerald-50/70'
-          : (sw.idx === 7 ? 'border-sky-200 bg-sky-50/50' : 'border-slate-200 bg-slate-50/60');
+        const opacityCls = inScale ? 'opacity-100' : 'opacity-35';
+        let cardStyle = '';
+        if (sw.idx === 0) {
+          cardStyle = isDark ? 'background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.5);color:#ECFDF5;'
+            : (isAnalog ? 'background:#E8F0E3;border-color:#6B8E62;color:#1F2B1C;' : 'background:#E6F4EA;border-color:#A8DAB5;color:#137333;');
+        } else if (sw.idx === 7) {
+          cardStyle = isDark ? 'background:rgba(56,189,248,0.12);border-color:rgba(56,189,248,0.45);color:#F0F9FF;'
+            : (isAnalog ? 'background:#EFE4CC;border-color:#B59E7A;color:#221C16;' : 'background:#E8F0FE;border-color:#AECBFA;color:#1967D2;');
+        } else {
+          cardStyle = isDark ? 'background:#090E1A;border-color:#1E293B;color:#E2E8F0;'
+            : (isAnalog ? 'background:#F5ECD8;border-color:#D5C5AA;color:#221C16;' : 'background:#F8F9FA;border-color:#DADCE0;color:#202124;');
+        }
 
         const mainGlyph = state.notationMode === 'western'
-          ? `<span class="font-mono-num text-sm font-extrabold text-[#0F172A]">${wNote.name}</span>`
+          ? `<span class="font-mono-num text-sm font-extrabold">${wNote.name}</span>`
           : (state.notationMode === 'sargam_en'
-              ? `<span class="font-mono-num text-sm font-extrabold text-[#0F172A]">${sw.roman}</span>`
-              : `<span class="text-base font-extrabold text-[#0F172A]">${renderSwaraHtml(sw.idx, 0, true)}</span>`);
+              ? `<span class="font-mono-num text-sm font-extrabold">${sw.roman}</span>`
+              : `<span class="text-base font-extrabold">${renderSwaraHtml(sw.idx, 0, true)}</span>`);
 
-        const subText = state.notationMode === 'western'
-          ? `${sw.deva}`
-          : `${wNote.name}`;
+        const subText = state.notationMode === 'western' ? `${sw.deva}` : `${wNote.name}`;
 
         return `
           <button type="button" data-swara-card="${sw.idx}" onclick="playReferenceSwaraTone(${sw.idx})"
+            style="${cardStyle}"
             title="Play ${sw.full} (${wNote.name} · ${hz.toFixed(1)} Hz)"
-            class="min-h-[58px] px-1 py-1.5 rounded-xl border ${borderCls} ${opacityCls} hover:border-[#0F172A] hover:bg-white transition flex flex-col items-center justify-center cursor-pointer">
+            class="min-h-[56px] px-1 py-1.5 rounded-xl border ${opacityCls} hover:opacity-100 transition flex flex-col items-center justify-center cursor-pointer">
             ${mainGlyph}
-            <span class="font-mono-num text-[10px] font-bold text-slate-600 mt-0.5">${subText}</span>
+            <span class="font-mono-num text-[10px] font-bold opacity-75 mt-0.5">${subText}</span>
           </button>
         `;
       }).join('');
@@ -1776,30 +2556,40 @@
       if (lastHighlightedSwara === swaraIdx) return;
       if (lastHighlightedSwara >= 0) {
         const prev = document.querySelector(`[data-swara-card="${lastHighlightedSwara}"]`);
-        if (prev) prev.classList.remove('!bg-[#0F172A]', '!border-[#0F172A]', '!text-white', '[&_span]:!text-white');
+        if (prev) prev.classList.remove('ring-2', 'ring-emerald-500', 'scale-[1.03]');
       }
       lastHighlightedSwara = swaraIdx;
       if (swaraIdx >= 0) {
         const curr = document.querySelector(`[data-swara-card="${swaraIdx}"]`);
-        if (curr) curr.classList.add('!bg-[#0F172A]', '!border-[#0F172A]', '!text-white', '[&_span]:!text-white');
+        if (curr) curr.classList.add('ring-2', 'ring-emerald-500', 'scale-[1.03]');
       }
     }
 
     function updateNotationButtonsUI() {
       document.querySelectorAll('.notation-mode-btn').forEach(btn => {
         const active = btn.dataset.mode === state.notationMode;
-        btn.className = active
-          ? 'notation-mode-btn min-h-[36px] px-3 rounded-lg text-xs font-bold whitespace-nowrap transition bg-white text-[#0F172A] shadow-sm font-deva'
-          : 'notation-mode-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-400 hover:text-white font-deva';
+        if (active) {
+          btn.style.background = 'var(--stage-pill-active-bg)';
+          btn.style.color = 'var(--stage-pill-active-text)';
+          btn.style.boxShadow = '0 1px 2px rgba(0,0,0,0.12)';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--stage-subtext)';
+          btn.style.boxShadow = 'none';
+        }
       });
     }
 
     function updateSaOctaveButtonsUI() {
       document.querySelectorAll('.sa-oct-btn').forEach(btn => {
         const active = Number(btn.dataset.oct) === state.saOctave;
-        btn.className = active
-          ? 'sa-oct-btn min-w-[36px] h-8 px-2 rounded-md text-xs font-extrabold transition bg-[#0F172A] text-white'
-          : 'sa-oct-btn min-w-[36px] h-8 px-2 rounded-md text-xs font-semibold transition text-slate-600 hover:text-[#0F172A]';
+        if (active) {
+          btn.style.background = 'var(--accent-primary)';
+          btn.style.color = '#FFFFFF';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--text-secondary)';
+        }
       });
     }
 
@@ -1807,25 +2597,28 @@
       const btn = document.getElementById('btnToggleDrone');
       if (state.isDronePlaying) {
         btn.textContent = 'Stop Drone';
-        btn.className = 'min-h-[40px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition whitespace-nowrap';
+        btn.style.background = '#D93025';
       } else {
         btn.textContent = 'Play Drone';
-        btn.className = 'min-h-[40px] px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold transition whitespace-nowrap';
+        btn.style.background = 'var(--accent-primary)';
       }
       document.querySelectorAll('.drone-mode-btn').forEach(b => {
         const active = b.dataset.drone === state.droneMode;
-        b.className = active
-          ? 'drone-mode-btn min-h-[38px] px-2 rounded-lg border border-[#0F172A] bg-[#0F172A] text-white text-xs font-bold transition font-deva'
-          : 'drone-mode-btn min-h-[38px] px-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition font-deva';
+        if (active) {
+          b.style.background = 'var(--accent-primary)';
+          b.style.borderColor = 'var(--accent-primary)';
+          b.style.color = '#FFFFFF';
+        } else {
+          b.style.background = 'var(--subpanel-bg)';
+          b.style.borderColor = 'var(--subpanel-border)';
+          b.style.color = 'var(--text-primary)';
+        }
       });
     }
 
     function updateAutoFollowBtnUI() {
       const btn = document.getElementById('btnLockRange');
       btn.textContent = state.autoFollowGraph ? 'Auto-Track: ON' : 'Auto-Track: OFF';
-      btn.className = state.autoFollowGraph
-        ? 'h-7 px-2.5 rounded-md border border-emerald-500/50 bg-emerald-500/10 text-[11px] font-semibold text-emerald-300 whitespace-nowrap'
-        : 'h-7 px-2.5 rounded-md border border-slate-700 bg-[#111827] hover:bg-slate-800 text-[11px] font-semibold text-slate-300 whitespace-nowrap';
     }
 
     function updateHeaderAndMeta() {
@@ -1861,10 +2654,7 @@
 
     function setSaPitchClass(pc) {
       state.saPitchClass = pc;
-      // Smoothly center graph around new Madhya Sa if idle
-      if (!state.isListening) {
-        state.graphCenterMidi = getSaMidi() + 4;
-      }
+      if (!state.isListening) state.graphCenterMidi = getSaMidi() + 4;
       savePrefs();
       renderSaSelectorGrid();
       renderSwaraStrip();
@@ -1880,9 +2670,7 @@
 
     function setSaOctave(oct) {
       state.saOctave = Math.max(2, Math.min(5, Number(oct) || 4));
-      if (!state.isListening) {
-        state.graphCenterMidi = getSaMidi() + 4;
-      }
+      if (!state.isListening) state.graphCenterMidi = getSaMidi() + 4;
       savePrefs();
       updateSaOctaveButtonsUI();
       renderSwaraStrip();
@@ -1899,24 +2687,9 @@
     function setScalePreset(val) {
       if (!SCALE_PRESETS[val]) return;
       state.scalePreset = val;
-      if (val === 'guitar_std' && !state.isListening) {
-        state.graphCenterMidi = 52; // Center around guitar range E2-E4
-        state.graphSpanSemis = 26;
-      }
       savePrefs();
       renderSwaraStrip();
       updateHeaderAndMeta();
-    }
-
-    function setTemperament(val) {
-      state.temperament = val === 'just' ? 'just' : 'equal';
-      savePrefs();
-      renderSwaraStrip();
-      if (state.isDronePlaying) startDrone();
-      if (state.activeNote) {
-        state.activeNote = freqToNoteInfo(state.activeNote.hz);
-        renderLiveReadout(state.activeNote, state.isListening && (performance.now() - state.lastVoiceTime) < 450);
-      }
     }
 
     function setA4Hz(val) {
@@ -1931,21 +2704,6 @@
 
     function stepA4Hz(delta) {
       setA4Hz(state.a4Hz + delta);
-    }
-
-    function setResponseMode(val) {
-      if (['fast', 'balanced', 'smooth'].includes(val)) {
-        state.responseMode = val;
-        savePrefs();
-      }
-    }
-
-    function setNoiseGate(val) {
-      const n = Math.max(1, Math.min(15, Number(val) || 3));
-      state.noiseGateLevel = n;
-      const lbl = n <= 3 ? 'Low (Sensitive)' : (n <= 7 ? 'Medium (Room)' : 'High (Noisy Room)');
-      document.getElementById('noiseGateLabel').textContent = lbl;
-      savePrefs();
     }
 
     function toggleFreezeGraph() {
@@ -1972,27 +2730,6 @@
       updateSessionRangeText();
     }
 
-    function resetSettings() {
-      state.a4Hz = 440;
-      state.temperament = 'equal';
-      state.responseMode = 'balanced';
-      state.noiseGateLevel = 3;
-      state.scalePreset = 'chromatic';
-      state.graphSpanSemis = 18;
-      state.autoFollowGraph = true;
-      document.getElementById('a4Input').value = 440;
-      document.getElementById('temperamentSelect').value = 'equal';
-      document.getElementById('responseSelect').value = 'balanced';
-      document.getElementById('noiseGateSlider').value = 3;
-      document.getElementById('scaleFilterSelect').value = 'chromatic';
-      setNoiseGate(3);
-      updateAutoFollowBtnUI();
-      renderSwaraStrip();
-      updateHeaderAndMeta();
-      savePrefs();
-      if (state.isDronePlaying) startDrone();
-    }
-
     function showMicError(msg) {
       document.getElementById('micErrorText').textContent = msg;
       document.getElementById('micErrorBanner').classList.remove('hidden');
@@ -2002,7 +2739,6 @@
       document.getElementById('micErrorBanner').classList.add('hidden');
     }
 
-    // Spacebar toggles Start/Stop when not typing in an input
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
         e.preventDefault();
@@ -2010,7 +2746,6 @@
       }
     });
 
-    // Re-acquire Screen Wake Lock when returning to tab while detector/drone is active
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && (state.isListening || state.isDronePlaying)) {
         acquireScreenWakeLock();
@@ -2028,28 +2763,19 @@
     });
 
     // =========================================================================
-    // 10. INITIALIZE
+    // 11. INITIALIZE
     // =========================================================================
     function init() {
       loadPrefs();
       state.graphCenterMidi = getSaMidi() + 4;
 
       document.getElementById('a4Input').value = state.a4Hz;
-      document.getElementById('temperamentSelect').value = state.temperament;
-      document.getElementById('responseSelect').value = state.responseMode;
       document.getElementById('scaleFilterSelect').value = state.scalePreset;
-      document.getElementById('noiseGateSlider').value = state.noiseGateLevel;
       document.getElementById('droneVolumeSlider').value = Math.round(state.droneVolume * 100);
       document.getElementById('droneVolumeValue').textContent = `${Math.round(state.droneVolume * 100)}%`;
-      setNoiseGate(state.noiseGateLevel);
 
-      updateNotationButtonsUI();
-      updateSaOctaveButtonsUI();
-      updateDroneUI();
-      updateAutoFollowBtnUI();
-      updateMicButtonUI();
-      renderSaSelectorGrid();
-      renderSwaraStrip();
+      setTheme(state.theme);
+      syncInstrumentModeUI();
       updateHeaderAndMeta();
       renderLiveReadout(null, false);
 

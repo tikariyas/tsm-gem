@@ -26,7 +26,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:wght@600;700&display=swap');
     body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -77,6 +77,59 @@
     .tsm-metro-range-red::-moz-range-thumb {
       background: #EF4444;
       box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.45);
+    }
+    .tsm-metro-range-simple {
+      background: #DADCE0;
+    }
+    .tsm-metro-range-simple::-webkit-slider-thumb {
+      background: #1A73E8;
+      border-color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(26, 115, 232, 0.45);
+    }
+    .tsm-metro-range-simple::-moz-range-thumb {
+      background: #1A73E8;
+      border-color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(26, 115, 232, 0.45);
+    }
+    .tsm-metro-range-analog {
+      background: #4A3C2C;
+    }
+    .tsm-metro-range-analog::-webkit-slider-thumb {
+      background: #D97706;
+      border-color: #1F1A15;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45);
+    }
+    .tsm-metro-range-analog::-moz-range-thumb {
+      background: #D97706;
+      border-color: #1F1A15;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45);
+    }
+    .tsm-vu-dial-frame {
+      background: radial-gradient(ellipse at 50% 85%, #FFFDF5 0%, #F4E9CE 65%, #E0CFA9 100%);
+      border: 2px solid #6E583B;
+      box-shadow: inset 0 3px 10px rgba(68, 48, 22, 0.25), 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .tsm-holiday-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .tsm-holiday-body { font-family: 'Lora', Georgia, serif; }
+    @keyframes tsmHolidayReveal {
+      from { opacity: 0; transform: translateY(10px) scale(0.975); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .tsm-holiday-card {
+      background: #FBF7EE;
+      color: #1C1917;
+      box-shadow: 0 24px 60px rgba(15, 10, 12, 0.42), 0 2px 10px rgba(15, 10, 12, 0.16);
+      animation: tsmHolidayReveal 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .tsm-holiday-frame {
+      border: 1.5px solid #B68938;
+      box-shadow: inset 0 0 0 4px #FBF7EE, inset 0 0 0 5px rgba(182, 137, 56, 0.58);
+    }
+    .tsm-holiday-header {
+      background: linear-gradient(180deg, #521728 0%, #421120 100%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tsm-holiday-card { animation: none; }
     }
   </style>
 </head>
@@ -149,8 +202,11 @@
     <div id="modalBox" class="bg-white border border-slate-200 rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6"></div>
   </div>
 
+  <!-- CLASSIC INDIAN MUSICAL MOTIF HOLIDAY POP-UP OVERLAY -->
+  <div id="holidayBannerOverlay" class="hidden fixed inset-0 bg-stone-950/65 backdrop-blur-[2px] z-[60] flex items-center justify-center p-3 sm:p-5 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="holidayBannerHeading" onclick="if(event.target===this) closeHolidayBannerOverlay();"></div>
+
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="hidden fixed bottom-4 right-4 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-[70] bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg"></div>
 
   <!-- OFFLINE INDICATOR -->
   <div id="offlineIndicator" class="hidden fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
@@ -1312,6 +1368,40 @@ const DEFAULT_METRONOME_CONFIG = {
   customRegularName: ''
 };
 
+const DEFAULT_HOLIDAY_NOTICE = {
+  enabled: true,
+  startDate: '2026-12-01',
+  endDate: '2026-12-10',
+  resumeDate: '2026-12-11',
+  title: 'Academy Holidays Active',
+  message: 'Wishing all students a joyful break. Continue your daily Riyaz with the Metronome and Audio Recorder — see you back in class soon!',
+  waTemplate: "Namaste {name} ({rollNo})! Regular classes at TIKARIYA'S SCHOOL OF MUSIC resume on {resumeDate} at your {batch} batch timing. See you in class!",
+  waGroupTemplate: "Namaste Everyone! Academy holidays conclude soon. Regular classes at TIKARIYA'S SCHOOL OF MUSIC will resume on {resumeDate} as per your regular batch timings. Keep up your Riyaz and see you in class!",
+  autoSyncCalendar: true,
+  resumePushSentFor: '',
+  waSentMap: {}
+};
+
+function normalizeHolidayNotice(raw) {
+  const src = (raw && typeof raw === 'object') ? raw : {};
+  const merged = {
+    ...DEFAULT_HOLIDAY_NOTICE,
+    ...src
+  };
+  merged.enabled = Boolean(merged.enabled);
+  merged.autoSyncCalendar = src.autoSyncCalendar === undefined ? true : Boolean(src.autoSyncCalendar);
+  merged.startDate = String(merged.startDate || '').trim();
+  merged.endDate = String(merged.endDate || DEFAULT_HOLIDAY_NOTICE.endDate).trim();
+  merged.resumeDate = String(merged.resumeDate || DEFAULT_HOLIDAY_NOTICE.resumeDate).trim();
+  merged.title = String(merged.title || DEFAULT_HOLIDAY_NOTICE.title).trim();
+  merged.message = String(merged.message || DEFAULT_HOLIDAY_NOTICE.message).trim();
+  merged.waTemplate = String(merged.waTemplate || DEFAULT_HOLIDAY_NOTICE.waTemplate).trim();
+  merged.waGroupTemplate = String(merged.waGroupTemplate || DEFAULT_HOLIDAY_NOTICE.waGroupTemplate).trim();
+  merged.resumePushSentFor = String(merged.resumePushSentFor || '').trim();
+  merged.waSentMap = (src.waSentMap && typeof src.waSentMap === 'object' && !Array.isArray(src.waSentMap)) ? src.waSentMap : {};
+  return merged;
+}
+
 const DEFAULT_STATE = {
   adminRollNo: 'MUSICSNSOUNDS',
   adminPin: '1995',
@@ -1326,6 +1416,7 @@ const DEFAULT_STATE = {
   certBgDataUrl: '',
   certDesignConfig: null,
   metronomeConfig: { ...DEFAULT_METRONOME_CONFIG },
+  holidayNotice: { ...DEFAULT_HOLIDAY_NOTICE, waSentMap: {} },
   holidays: {},
   certs: [],
   pushAlerts: [],
@@ -1798,6 +1889,7 @@ function loadState() {
         if (!parsed.campaigns) parsed.campaigns = [];
         if (!parsed.vaultItems) parsed.vaultItems = [];
         parsed.metronomeConfig = { ...DEFAULT_METRONOME_CONFIG, ...(parsed.metronomeConfig || {}) };
+        parsed.holidayNotice = normalizeHolidayNotice(parsed.holidayNotice);
         parsed.students = purgeTestStudent(parsed.students.map(normalizeStudent));
         purgeExpiredAudioData(parsed);
         return parsed;
@@ -1947,6 +2039,7 @@ function applyRemoteMasterState(remote) {
   if (!remote.vaultItems) remote.vaultItems = [];
   if (!remote.attendance) remote.attendance = {};
   remote.metronomeConfig = { ...DEFAULT_METRONOME_CONFIG, ...(remote.metronomeConfig || {}) };
+  remote.holidayNotice = normalizeHolidayNotice(remote.holidayNotice);
   remote.students = purgeTestStudent(remote.students.map(normalizeStudent));
 
   // Protect a device's populated local cache from being wiped if cloud currently has 0 students
@@ -1981,6 +2074,9 @@ function applyRemoteMasterState(remote) {
       renderCurrentTab();
     } else if (activeTab === 'audio' && currentUser.role === 'admin' && typeof refreshAdminAudioClipsList === 'function') {
       refreshAdminAudioClipsList();
+    }
+    if (typeof maybeTriggerHolidayFlowAfterCloudSync === 'function') {
+      maybeTriggerHolidayFlowAfterCloudSync();
     }
   }
   checkPublicQrVerify();
@@ -2578,9 +2674,13 @@ function enterApp() {
   document.getElementById('appShell').classList.remove('hidden');
   renderNavTabs();
   renderCurrentTab();
-  if (currentUser && currentUser.role === 'student') {
-    setTimeout(() => maybeShowStudentSecurityPopup(), 180);
-  }
+  setTimeout(() => {
+    if (typeof runAppOpenHolidayFlow === 'function') {
+      runAppOpenHolidayFlow();
+    } else if (currentUser && currentUser.role === 'student') {
+      maybeShowStudentSecurityPopup();
+    }
+  }, 160);
 }
 
 function confirmLogout() {
@@ -2598,6 +2698,8 @@ function confirmLogout() {
 
 function executeLogout() {
   closeModal();
+  if (typeof closeHolidayBannerOverlay === 'function') closeHolidayBannerOverlay(true);
+  if (typeof resetHolidayOpenFlowState === 'function') resetHolidayOpenFlowState();
   stopAudioRecording(true);
   if (typeof stopMetronome === 'function') stopMetronome();
   studentSecurityPopupDismissed = false;
@@ -2626,7 +2728,7 @@ function renderNavTabs() {
     { id: 'courses', label: 'Courses' },
     { id: 'fees', label: 'Fees' },
     { id: 'audio', label: 'Audio' },
-    { id: 'pitch_detector', label: 'Pitch Detector' },
+    { id: 'pitch_detector', label: 'Swar Detective' },
     { id: 'video_class', label: 'Video Class' },
     { id: 'vault', label: 'Studio' },
     { id: 'messages', label: 'Messages' },
@@ -2640,7 +2742,7 @@ function renderNavTabs() {
     { id: 'student_home', label: 'Profile & ID' },
     { id: 'student_attendance', label: 'Attendance' },
     { id: 'student_audio', label: 'Audio' },
-    ...(canStudentUsePitchDetector(currentStudentObj) ? [{ id: 'student_pitch_detector', label: 'Pitch Detector' }] : []),
+    ...(canStudentUsePitchDetector(currentStudentObj) ? [{ id: 'student_pitch_detector', label: 'Swar Detective' }] : []),
     { id: 'student_video_class', label: 'Video Class' },
     { id: 'student_fees', label: 'Fees' },
     { id: 'student_vault', label: 'Study Material' },
@@ -2812,6 +2914,8 @@ function renderAdminDashboard(el) {
           <p class="text-2xl font-bold text-indigo-700 mt-1 tabular-nums">${certEligible.length}</p>
         </div>
       </div>
+
+      ${typeof buildAdminHolidayControlCardHtml === 'function' ? buildAdminHolidayControlCardHtml() : ''}
     </div>
   `;
 }
@@ -3065,6 +3169,11 @@ function stopQrCamera() {
 function isDateHoliday(dateStr) {
   if (appState.holidays && Object.prototype.hasOwnProperty.call(appState.holidays, dateStr)) {
     return Boolean(appState.holidays[dateStr]);
+  }
+  const hn = appState.holidayNotice;
+  if (hn && hn.enabled && hn.autoSyncCalendar && hn.endDate) {
+    const startOk = !hn.startDate || dateStr >= hn.startDate;
+    if (startOk && dateStr <= hn.endDate) return true;
   }
   // Automatically mark Sunday as Holiday unless explicitly marked as a Special Class (false)
   const parts = String(dateStr).split('-').map(Number);
@@ -5463,6 +5572,267 @@ function setRecordMetronomeOption(key, checked) {
   else if (key === 'noiseRemoval') recordNoiseRemoval = !!checked;
 }
 
+const STUDIO_THEME_STORAGE_KEY = 'tsm_studio_theme_v1';
+let recVuSmoothedLevel = 0;
+
+function getStudioTheme() {
+  const saved = safeStorageGet(STUDIO_THEME_STORAGE_KEY, 'simple');
+  return ['simple', 'dark', 'analog'].includes(saved) ? saved : 'simple';
+}
+
+function setStudioTheme(themeId) {
+  if (!['simple', 'dark', 'analog'].includes(themeId)) return;
+  safeStorageSet(STUDIO_THEME_STORAGE_KEY, themeId);
+  if (activeTab === 'student_audio' && currentUser && currentUser.role === 'student') {
+    const s = (appState.students || []).find(x => x.id === currentUser.studentId);
+    if (s) {
+      const elig = getEligibilityStats(s);
+      const recHost = document.getElementById('studentAudioRecorderHost');
+      if (recHost) recHost.innerHTML = buildStudentAudioRecorderHtml(s, elig);
+      const clipsHost = document.getElementById('studentAudioClipsHost');
+      if (clipsHost) clipsHost.innerHTML = buildStudentAudioClipsHtml(s);
+      const metroHost = document.getElementById('studentAudioMetronomeHost');
+      if (metroHost && typeof renderMetronomeTab === 'function') renderMetronomeTab(metroHost, false);
+      requestAnimationFrame(() => drawRecorderAnalogVu(isRecordingAudio ? recVuSmoothedLevel : 0));
+      return;
+    }
+  }
+  if (activeTab === 'audio' && currentUser && currentUser.role === 'admin') {
+    const metroHost = document.getElementById('adminAudioMetronomeHost');
+    if (metroHost && typeof renderMetronomeTab === 'function') renderMetronomeTab(metroHost, true);
+  }
+}
+
+function getStudioThemeTokens() {
+  const theme = getStudioTheme();
+  if (theme === 'simple') {
+    return {
+      id: 'simple',
+      chassis: 'rounded-2xl bg-white border border-[#DADCE0] shadow-sm overflow-hidden text-[#202124]',
+      header: 'px-4 sm:px-6 py-3.5 bg-[#F8F9FA] border-b border-[#E8EAED] flex flex-wrap items-center justify-between gap-3',
+      deck: 'p-4 sm:p-6 bg-white space-y-4',
+      metroDeck: 'p-4 sm:p-6 bg-white space-y-5',
+      stageWrap: 'p-3 sm:p-5 bg-[#F8F9FA] border-b border-[#E8EAED]',
+      stageFrame: 'relative w-full h-[190px] sm:h-[230px] rounded-xl overflow-hidden border border-[#DADCE0] bg-white',
+      subPanel: 'rounded-xl bg-[#F8F9FA] border border-[#DADCE0]',
+      panelCard: 'rounded-2xl bg-white border border-[#DADCE0] p-4 sm:p-5 text-[#202124] shadow-sm',
+      input: 'bg-white border border-[#DADCE0] text-[#202124] focus:border-[#1A73E8]',
+      titleText: 'text-[#202124]',
+      subText: 'text-[#5F6368]',
+      accentText: 'text-[#1E8E3E]',
+      divider: 'border-[#E8EAED]',
+      divideY: 'divide-[#E8EAED]',
+      secondaryBtn: 'bg-[#E8F0FE] hover:bg-[#D2E3FC] border border-[#AECBFA] text-[#1967D2]',
+      stepperNeg: 'bg-[#F8F9FA] border-[#DADCE0] text-[#C5221F] hover:bg-[#FCE8E6] hover:border-[#F28B82]',
+      stepperPos: 'bg-[#F8F9FA] border-[#DADCE0] text-[#137333] hover:bg-[#E6F4EA] hover:border-[#81C995]',
+      meterBtnIdle: 'bg-[#F8F9FA] border-[#DADCE0] text-[#3C4043] hover:bg-[#E8EAED]',
+      meterBtnActive: 'bg-[#1A73E8] border-[#1A73E8] text-white shadow-sm',
+      subBtnIdle: 'bg-white border-[#DADCE0] text-[#3C4043] hover:bg-[#F1F3F4]',
+      subBtnActive: 'bg-[#1E8E3E] border-[#1E8E3E] text-white',
+      rangeCls: 'tsm-metro-range tsm-metro-range-simple',
+      logoBg: '#FFFFFF',
+      logoBorder: '#DADCE0',
+      logoText: '#202124'
+    };
+  }
+  if (theme === 'analog') {
+    return {
+      id: 'analog',
+      chassis: 'rounded-2xl bg-[#1C1814] border border-[#6E583B] shadow-xl overflow-hidden text-[#F5ECD7]',
+      header: 'px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#1A1612] via-[#2A221A] to-[#1A1612] border-b border-[#5E4D38] flex flex-wrap items-center justify-between gap-3',
+      deck: 'p-4 sm:p-6 bg-[#241E18] space-y-4',
+      metroDeck: 'p-4 sm:p-6 bg-[#241E18] space-y-5',
+      stageWrap: 'p-3 sm:p-5 bg-[#191511] border-b border-[#5E4D38]',
+      stageFrame: 'relative w-full h-[190px] sm:h-[230px] rounded-xl overflow-hidden tsm-vu-dial-frame',
+      subPanel: 'rounded-xl bg-[#1A1612] border border-[#5E4D38]',
+      panelCard: 'rounded-2xl bg-[#241E18] border border-[#6E583B] p-4 sm:p-5 text-[#F5ECD7] shadow-md',
+      input: 'bg-[#17130F] border border-[#6E583B] text-[#F5ECD7] focus:border-[#D97706]',
+      titleText: 'text-[#F5ECD7]',
+      subText: 'text-[#C2B197]',
+      accentText: 'text-[#F59E0B]',
+      divider: 'border-[#4D3E2D]',
+      divideY: 'divide-[#4D3E2D]',
+      secondaryBtn: 'bg-[#3A2E22] hover:bg-[#4B3B2B] border border-[#8B7355] text-[#F5ECD7]',
+      stepperNeg: 'bg-[#1A1612] border-[#5E4D38] text-[#FCA5A5] hover:bg-[#451A1A] hover:border-[#EF4444]',
+      stepperPos: 'bg-[#1A1612] border-[#5E4D38] text-[#FCD34D] hover:bg-[#3A2A14] hover:border-[#D97706]',
+      meterBtnIdle: 'bg-[#1A1612] border-[#5E4D38] text-[#E6D8BE] hover:bg-[#33291F]',
+      meterBtnActive: 'bg-[#9A3412] border-[#D97706] text-[#FEF3C7] shadow-sm',
+      subBtnIdle: 'bg-[#1A1612] border-[#5E4D38] text-[#D8C7AB] hover:bg-[#33291F]',
+      subBtnActive: 'bg-[#B45309] border-[#F59E0B] text-white',
+      rangeCls: 'tsm-metro-range tsm-metro-range-analog',
+      logoBg: '#2A221A',
+      logoBorder: '#8B7355',
+      logoText: '#F5ECD7'
+    };
+  }
+  return {
+    id: 'dark',
+    chassis: 'rounded-2xl bg-[#050810] border border-[#1E3A8A]/80 shadow-xl overflow-hidden text-white',
+    header: 'px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#050810] via-[#0F172A] to-[#050810] border-b border-[#1E3A8A]/60 flex flex-wrap items-center justify-between gap-3',
+    deck: 'p-4 sm:p-6 bg-[#0B1224] space-y-4',
+    metroDeck: 'p-4 sm:p-6 bg-[#0B1224] space-y-5',
+    stageWrap: 'p-3 sm:p-5 bg-[#04070F] border-b border-[#1E3A8A]/50',
+    stageFrame: 'relative w-full h-[190px] sm:h-[230px] rounded-xl overflow-hidden border border-[#1E3A8A]/70 bg-[#04070F]',
+    subPanel: 'rounded-xl bg-[#050810] border border-[#1E3A8A]/70',
+    panelCard: 'rounded-2xl bg-[#0B1224] border border-[#1E3A8A]/70 p-4 sm:p-5 text-white shadow-md',
+    input: 'bg-[#050810] border border-[#1E3A8A]/80 text-white focus:border-[#22C55E]',
+    titleText: 'text-white',
+    subText: 'text-slate-400',
+    accentText: 'text-[#86EFAC]',
+    divider: 'border-[#1E3A8A]/50',
+    divideY: 'divide-[#1E3A8A]/40',
+    secondaryBtn: 'bg-[#172554] hover:bg-[#1E3A8A] border border-[#2563EB]/70 text-blue-100',
+    stepperNeg: 'bg-[#050810] border-[#1E3A8A] text-[#FCA5A5] hover:bg-[#450A0A]/70 hover:border-[#EF4444]',
+    stepperPos: 'bg-[#050810] border-[#1E3A8A] text-[#86EFAC] hover:bg-[#052E16]/70 hover:border-[#22C55E]',
+    meterBtnIdle: 'bg-[#0B1224] border-[#1E3A8A]/70 text-slate-200 hover:bg-[#172554]',
+    meterBtnActive: 'bg-[#DC2626] border-[#EF4444] text-white shadow-sm',
+    subBtnIdle: 'bg-[#050810] border-[#1E3A8A]/70 text-slate-300 hover:bg-[#172554]',
+    subBtnActive: 'bg-[#16A34A] border-[#22C55E] text-white',
+    rangeCls: 'tsm-metro-range',
+    logoBg: '#0F172A',
+    logoBorder: '#1E3A8A',
+    logoText: '#FFFFFF'
+  };
+}
+
+function buildStudioThemeSelectorHtml() {
+  const cur = getStudioTheme();
+  const wrapCls = cur === 'simple'
+    ? 'bg-[#F1F3F4] border-[#DADCE0]'
+    : cur === 'analog'
+      ? 'bg-[#2A221A] border-[#6E583B]'
+      : 'bg-[#0F172A] border-[#1E3A8A]';
+  const items = [
+    { id: 'simple', label: 'Simple' },
+    { id: 'dark', label: 'Dark' },
+    { id: 'analog', label: 'Analog VU' }
+  ];
+  return `
+    <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg border ${wrapCls}" role="tablist" aria-label="Studio theme">
+      ${items.map(it => {
+        const active = cur === it.id;
+        const btnCls = active
+          ? (cur === 'simple'
+              ? 'bg-white text-[#1A73E8] shadow-sm'
+              : cur === 'analog'
+                ? 'bg-[#F5ECD7] text-[#1C1814] shadow-sm'
+                : 'bg-white text-[#0F172A] shadow-sm')
+          : (cur === 'simple' ? 'text-[#5F6368] hover:text-[#202124]' : 'text-slate-300 hover:text-white');
+        return `<button type="button" onclick="setStudioTheme('${it.id}')" class="min-h-[28px] px-2.5 rounded-md text-[11px] font-bold transition whitespace-nowrap cursor-pointer ${btnCls}">${it.label}</button>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function drawRecorderAnalogVu(levelNorm) {
+  const canvas = document.getElementById('recAnalogVuCanvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const tw = Math.round(rect.width * dpr);
+  const th = Math.round(rect.height * dpr);
+  if (canvas.width !== tw || canvas.height !== th) {
+    canvas.width = tw;
+    canvas.height = th;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  const W = rect.width;
+  const H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const cx = W * 0.5;
+  const cy = H * 1.12;
+  const R = Math.min(W * 0.44, H * 0.96);
+  const minA = -Math.PI * 0.78;
+  const maxA = -Math.PI * 0.22;
+  const zeroA = minA + 0.72 * (maxA - minA);
+
+  // Main black dB arc (-20 to 0 dB)
+  ctx.strokeStyle = '#2B2219';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R - 10, minA, zeroA);
+  ctx.stroke();
+
+  // Red overload arc (0 to +3 dB)
+  ctx.strokeStyle = '#B91C1C';
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R - 10, zeroA, maxA);
+  ctx.stroke();
+
+  const marks = [
+    { pos: 0.00, lbl: '-20', red: false },
+    { pos: 0.20, lbl: '-10', red: false },
+    { pos: 0.34, lbl: '-7',  red: false },
+    { pos: 0.47, lbl: '-5',  red: false },
+    { pos: 0.60, lbl: '-3',  red: false },
+    { pos: 0.72, lbl: '0',   red: true  },
+    { pos: 0.82, lbl: '+1',  red: true  },
+    { pos: 0.91, lbl: '+2',  red: true  },
+    { pos: 1.00, lbl: '+3',  red: true  }
+  ];
+
+  marks.forEach(m => {
+    const a = minA + m.pos * (maxA - minA);
+    ctx.strokeStyle = m.red ? '#B91C1C' : '#2B2219';
+    ctx.lineWidth = m.lbl === '0' ? 2.2 : 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * (R - 20), cy + Math.sin(a) * (R - 20));
+    ctx.lineTo(cx + Math.cos(a) * (R - 6), cy + Math.sin(a) * (R - 6));
+    ctx.stroke();
+
+    ctx.fillStyle = m.red ? '#B91C1C' : '#3A2E22';
+    ctx.font = '700 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(m.lbl, cx + Math.cos(a) * (R - 30), cy + Math.sin(a) * (R - 30));
+  });
+
+  // VU emblem
+  ctx.fillStyle = '#5C4B37';
+  ctx.font = '800 15px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('VU', cx, H * 0.64);
+  ctx.font = '600 9px Inter, sans-serif';
+  ctx.fillStyle = isRecordingAudio ? '#B91C1C' : '#786855';
+  ctx.fillText(isRecordingAudio ? 'REC LIVE' : 'STANDBY', cx, H * 0.78);
+
+  // Needle
+  const clamped = Math.max(0, Math.min(1, levelNorm));
+  const needleA = minA + clamped * (maxA - minA);
+  const needleLen = R - 5;
+
+  ctx.strokeStyle = 'rgba(30, 20, 10, 0.2)';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(cx + 2, cy);
+  ctx.lineTo(cx + 2 + Math.cos(needleA) * needleLen, cy + 2 + Math.sin(needleA) * needleLen);
+  ctx.stroke();
+
+  ctx.strokeStyle = clamped > 0.74 ? '#B91C1C' : '#1E1813';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(needleA) * needleLen, cy + Math.sin(needleA) * needleLen);
+  ctx.stroke();
+
+  // Brass pivot jewel
+  ctx.fillStyle = '#2B2219';
+  ctx.beginPath();
+  ctx.arc(cx, cy - 2, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#D4AF37';
+  ctx.beginPath();
+  ctx.arc(cx, cy - 2, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function stopRecLevelMeter() {
   if (recMeterRafId) {
     cancelAnimationFrame(recMeterRafId);
@@ -5473,8 +5843,10 @@ function stopRecLevelMeter() {
     try { recMeterAudioCtx.close(); } catch (_) {}
     recMeterAudioCtx = null;
   }
+  recVuSmoothedLevel = 0;
   const bar = document.getElementById('recLevelBarFill');
   if (bar) bar.style.width = '0%';
+  drawRecorderAnalogVu(0);
 }
 
 function startRecLevelMeterLoop() {
@@ -5493,11 +5865,17 @@ function startRecLevelMeterLoop() {
     }
     const rms = Math.sqrt(sumSq / data.length);
     const pct = Math.min(100, Math.max(4, Math.round(rms * 320)));
+    const targetNorm = Math.min(1, Math.pow(Math.min(1, rms * 3.8), 0.72));
+    // Authentic VU ballistics: fast attack, smooth release
+    const coeff = targetNorm > recVuSmoothedLevel ? 0.35 : 0.14;
+    recVuSmoothedLevel = recVuSmoothedLevel + (targetNorm - recVuSmoothedLevel) * coeff;
+
     const bar = document.getElementById('recLevelBarFill');
     if (bar) {
       bar.style.width = pct + '%';
       bar.style.backgroundColor = pct > 82 ? '#EF4444' : pct > 45 ? '#22C55E' : '#3B82F6';
     }
+    drawRecorderAnalogVu(recVuSmoothedLevel);
     recMeterRafId = requestAnimationFrame(tick);
   };
   recMeterRafId = requestAnimationFrame(tick);
@@ -6725,7 +7103,9 @@ function renderStudentPortal(el, tab) {
 
   if (tab === 'student_home') {
     const needsPin = needsStudentSecurityPrompt(s);
+    const holidayStripHtml = typeof buildStudentHolidayNoticeStripHtml === 'function' ? buildStudentHolidayNoticeStripHtml(s) : '';
     el.innerHTML = `
+      ${holidayStripHtml}
       ${feeBanner}
       <div class="max-w-xl mx-auto space-y-4">
         <div class="bg-white border-2 border-slate-300 rounded-xl overflow-hidden shadow-sm">
@@ -6809,6 +7189,7 @@ function renderStudentPortal(el, tab) {
     if (metroHost && typeof renderMetronomeTab === 'function') {
       renderMetronomeTab(metroHost, false);
     }
+    requestAnimationFrame(() => drawRecorderAnalogVu(isRecordingAudio ? recVuSmoothedLevel : 0));
   } else if (tab === 'student_fees') {
     const upiId = appState.upiId || '9823011223@upi';
     const payableNow = feeSummary.totalPendingAmount > 0 ? feeSummary.totalPendingAmount : netFee;
@@ -6950,49 +7331,59 @@ function buildStudentAudioRecorderHtml(s, elig, resetTitle = false) {
   const activeMeterBpm = typeof metronomeState !== 'undefined'
     ? `${metronomeState.beatsPerBar}/${metronomeState.beatUnit} · ${metronomeState.bpm} BPM`
     : '4/4 · 100 BPM';
+  const th = getStudioThemeTokens();
 
   return `
-    <div class="rounded-2xl bg-[#050810] border border-[#1E3A8A]/80 shadow-xl overflow-hidden text-white">
-      <!-- TSM STUDIO RECORDER HEADER (MATCHING METRONOME CHASSIS) -->
-      <div class="px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#050810] via-[#0F172A] to-[#050810] border-b border-[#1E3A8A]/60 flex flex-wrap items-center justify-between gap-3">
+    <div class="${th.chassis}">
+      <!-- TSM STUDIO RECORDER HEADER -->
+      <div class="${th.header}">
         <div class="flex items-center gap-3 min-w-0">
-          <svg class="w-10 h-10 shrink-0 rounded-xl shadow-md" viewBox="0 0 64 64" aria-label="TSM Studio Recorder">
-            <rect x="0" y="0" width="64" height="64" rx="14" fill="#0F172A"/>
-            <rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="${isRecordingAudio ? '#EF4444' : '#1E3A8A'}" stroke-width="2.5"/>
-            <rect x="25" y="14" width="14" height="22" rx="7" fill="${isRecordingAudio ? '#EF4444' : '#22C55E'}"/>
-            <path d="M19 31a13 13 0 0 0 26 0" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-            <line x1="32" y1="44" x2="32" y2="51" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-            <line x1="24" y1="51" x2="40" y2="51" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          <svg class="w-10 h-10 shrink-0 rounded-xl" viewBox="0 0 64 64" aria-label="TSM Studio Recorder">
+            <rect x="0" y="0" width="64" height="64" rx="14" fill="${th.logoBg}"/>
+            <rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="${isRecordingAudio ? '#EF4444' : th.logoBorder}" stroke-width="2.5"/>
+            <rect x="25" y="14" width="14" height="22" rx="7" fill="${isRecordingAudio ? '#EF4444' : (th.id === 'simple' ? '#1E8E3E' : '#22C55E')}"/>
+            <path d="M19 31a13 13 0 0 0 26 0" fill="none" stroke="${th.logoText}" stroke-width="3" stroke-linecap="round"/>
+            <line x1="32" y1="44" x2="32" y2="51" stroke="${th.logoText}" stroke-width="3" stroke-linecap="round"/>
+            <line x1="24" y1="51" x2="40" y2="51" stroke="${th.logoText}" stroke-width="3" stroke-linecap="round"/>
           </svg>
           <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-extrabold tracking-wide uppercase truncate text-white">
+            <div class="text-xs sm:text-sm font-extrabold tracking-wide uppercase truncate ${th.titleText}">
               TS<span class="text-[#EF4444]">M</span> STUDIO PRACTICE RECORDER
             </div>
-            <div class="text-[11px] text-slate-400 truncate">
-              2 Clips/Week Required · <span class="text-[#86EFAC] font-semibold tabular-nums">${elig.weeklyAudioCount}/2 This Week</span> · Max 45s
+            <div class="text-[11px] ${th.subText} truncate">
+              2 Clips/Week Required · <span class="${th.accentText} font-semibold tabular-nums">${elig.weeklyAudioCount}/2 This Week</span> · Max 45s
             </div>
           </div>
         </div>
-        <div id="recHeaderStatusText" class="text-xs font-mono font-bold tabular-nums whitespace-nowrap ${isRecordingAudio ? 'text-[#EF4444]' : 'text-slate-300'}">
-          ${isRecordingAudio ? `REC · ${recordedDurationSec}s / 45s` : `Ready · ${activeMeterBpm}`}
+        <div class="flex flex-wrap items-center gap-2.5">
+          ${buildStudioThemeSelectorHtml()}
+          <div id="recHeaderStatusText" class="text-xs font-mono font-bold tabular-nums whitespace-nowrap ${isRecordingAudio ? 'text-[#EF4444]' : th.subText}">
+            ${isRecordingAudio ? `REC · ${recordedDurationSec}s / 45s` : `Ready · ${activeMeterBpm}`}
+          </div>
         </div>
       </div>
 
       <!-- RECORDER TRANSPORT DECK -->
-      <div class="p-4 sm:p-6 bg-[#0B1224] space-y-4">
+      <div class="${th.deck}">
+        ${th.id === 'analog' ? `
+          <div class="tsm-vu-dial-frame rounded-xl p-2 max-w-md mx-auto">
+            <canvas id="recAnalogVuCanvas" class="w-full h-[116px] block"></canvas>
+          </div>
+        ` : ''}
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
           <div class="lg:col-span-6 space-y-1.5">
-            <label for="autoAudioTitleInput" class="block text-xs font-bold text-slate-200">Automated Clip Name</label>
+            <label for="autoAudioTitleInput" class="block text-xs font-bold ${th.titleText}">Automated Clip Name</label>
             <input id="autoAudioTitleInput" value="${escapeHtml(clipTitleValue)}"
-              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#050810] border border-[#1E3A8A]/80 text-white font-mono text-xs focus:outline-none focus:border-[#22C55E]" />
+              class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl ${th.input} font-mono text-xs focus:outline-none" />
           </div>
 
           <div class="lg:col-span-6 flex flex-wrap items-center gap-2.5">
             <button type="button" onclick="toggleInAppAudioRecord('${s.id}')"
-              class="flex-1 min-h-[48px] px-5 py-2.5 rounded-xl font-extrabold text-sm text-white shadow-lg transition cursor-pointer whitespace-nowrap flex items-center justify-center gap-2.5 ${
+              class="flex-1 min-h-[48px] px-5 py-2.5 rounded-xl font-extrabold text-sm text-white shadow-sm transition cursor-pointer whitespace-nowrap flex items-center justify-center gap-2.5 ${
                 isRecordingAudio
-                  ? 'bg-[#DC2626] hover:bg-[#B91C1C] border border-[#EF4444]'
-                  : 'bg-[#16A34A] hover:bg-[#15803D] border border-[#22C55E]'
+                  ? 'bg-[#D93025] hover:bg-[#B91C1C] border border-[#EF4444]'
+                  : (th.id === 'simple' ? 'bg-[#1E8E3E] hover:bg-[#137333] border border-[#1E8E3E]' : 'bg-[#16A34A] hover:bg-[#15803D] border border-[#22C55E]')
               }">
               ${isRecordingAudio
                 ? `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Stop Recording</span>`
@@ -7000,7 +7391,7 @@ function buildStudentAudioRecorderHtml(s, elig, resetTitle = false) {
               }
             </button>
 
-            <label class="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#172554] hover:bg-[#1E3A8A] border border-[#2563EB]/70 text-blue-100 font-bold text-xs cursor-pointer whitespace-nowrap inline-flex items-center justify-center gap-2 transition">
+            <label class="min-h-[48px] px-4 py-2.5 rounded-xl ${th.secondaryBtn} font-bold text-xs cursor-pointer whitespace-nowrap inline-flex items-center justify-center gap-2 transition">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span>Upload Audio</span>
               <input type="file" accept="audio/*" onchange="uploadStudentPracticeAudioFile(event, '${s.id}')" class="sr-only" />
@@ -7009,17 +7400,17 @@ function buildStudentAudioRecorderHtml(s, elig, resetTitle = false) {
         </div>
 
         ${isRecordingAudio ? `
-          <div class="p-3.5 rounded-xl bg-[#04070F] border border-[#EF4444]/60 space-y-2.5">
+          <div class="p-3.5 ${th.subPanel} border-red-500/60 space-y-2.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-[#FCA5A5]">Recording Live Input</span>
+              <span class="font-bold text-[#EF4444]">Recording Live Input</span>
               <span id="recTimerText" class="font-mono font-extrabold text-[#EF4444] tabular-nums">${recordedDurationSec}s / 45s</span>
             </div>
-            <div class="w-full h-2 rounded-full bg-[#0F172A] overflow-hidden border border-[#1E3A8A]/60">
+            <div class="w-full h-2 rounded-full bg-slate-200/30 overflow-hidden border border-slate-500/30">
               <div id="recProgressFill" class="h-full bg-[#EF4444] transition-all duration-300" style="width:${recPct}%"></div>
             </div>
             <div class="flex items-center gap-2.5">
-              <span class="text-[11px] font-semibold text-slate-400 shrink-0">Mic Level</span>
-              <div class="flex-1 h-2 rounded-full bg-[#0F172A] overflow-hidden border border-[#1E3A8A]/60">
+              <span class="text-[11px] font-semibold ${th.subText} shrink-0">Mic Level</span>
+              <div class="flex-1 h-2 rounded-full bg-slate-200/30 overflow-hidden border border-slate-500/30">
                 <div id="recLevelBarFill" class="h-full bg-[#22C55E] transition-all duration-75" style="width:6%"></div>
               </div>
             </div>
@@ -7027,35 +7418,35 @@ function buildStudentAudioRecorderHtml(s, elig, resetTitle = false) {
         ` : ''}
 
         ${recErrorMessage ? `
-          <div class="p-3 rounded-xl bg-[#450A0A]/70 border border-[#EF4444]/60 text-xs text-red-100 leading-relaxed">
-            <span class="font-bold text-[#FCA5A5]">Microphone notice:</span> ${escapeHtml(recErrorMessage)}
+          <div class="p-3 rounded-xl bg-red-50 border border-red-300 text-xs text-red-800 leading-relaxed">
+            <span class="font-bold">Microphone notice:</span> ${escapeHtml(recErrorMessage)}
           </div>
         ` : ''}
 
         <!-- METRONOME SYNC CONTROLS -->
-        <div class="p-3.5 rounded-xl bg-[#050810] border border-[#1E3A8A]/70 flex flex-wrap items-start justify-between gap-x-6 gap-y-2.5 text-xs">
+        <div class="p-3.5 ${th.subPanel} flex flex-wrap items-start justify-between gap-x-6 gap-y-2.5 text-xs">
           <div class="flex flex-col gap-1.5">
-            <label class="inline-flex items-center gap-2.5 min-h-[36px] cursor-pointer select-none text-slate-200">
-              <input type="checkbox" ${recordAutoStartMetronome ? 'checked' : ''} onchange="setRecordMetronomeOption('autoStart', this.checked)" class="w-4 h-4 accent-[#22C55E] rounded cursor-pointer" />
+            <label class="inline-flex items-center gap-2.5 min-h-[36px] cursor-pointer select-none ${th.titleText}">
+              <input type="checkbox" ${recordAutoStartMetronome ? 'checked' : ''} onchange="setRecordMetronomeOption('autoStart', this.checked)" class="w-4 h-4 accent-[#1E8E3E] rounded cursor-pointer" />
               <span class="font-semibold">Auto-start &amp; stop Metronome with Recording</span>
             </label>
-            <label class="inline-flex items-center gap-2.5 min-h-[36px] cursor-pointer select-none text-slate-200">
-              <input type="checkbox" ${recordMixMetronome ? 'checked' : ''} onchange="setRecordMetronomeOption('mixClick', this.checked)" class="w-4 h-4 accent-[#22C55E] rounded cursor-pointer" />
+            <label class="inline-flex items-center gap-2.5 min-h-[36px] cursor-pointer select-none ${th.titleText}">
+              <input type="checkbox" ${recordMixMetronome ? 'checked' : ''} onchange="setRecordMetronomeOption('mixClick', this.checked)" class="w-4 h-4 accent-[#1E8E3E] rounded cursor-pointer" />
               <span class="font-semibold">Include Metronome Click in Clip</span>
             </label>
-            <label class="inline-flex items-center gap-2.5 min-h-[36px] cursor-pointer select-none text-slate-200">
-              <input type="checkbox" ${recordNoiseRemoval ? 'checked' : ''} onchange="setRecordMetronomeOption('noiseRemoval', this.checked)" class="w-4 h-4 accent-[#22C55E] rounded cursor-pointer" />
+            <label class="inline-flex items-center gap-2.5 min-h-[36px] cursor-pointer select-none ${th.titleText}">
+              <input type="checkbox" ${recordNoiseRemoval ? 'checked' : ''} onchange="setRecordMetronomeOption('noiseRemoval', this.checked)" class="w-4 h-4 accent-[#1E8E3E] rounded cursor-pointer" />
               <span class="font-semibold">Noise Removal</span>
             </label>
           </div>
-          <span class="text-[11px] text-slate-400 self-center">Set tempo &amp; meter in the studio metronome below</span>
+          <span class="text-[11px] ${th.subText} self-center">Set tempo &amp; meter in the studio metronome below</span>
         </div>
 
         ${recordedAudioDataUrl ? `
-          <div class="p-4 rounded-xl bg-[#050810] border border-[#22C55E]/70 space-y-3">
+          <div class="p-4 ${th.subPanel} border-emerald-500/70 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-[#86EFAC]">Preview Ready${recordedDurationSec ? ` · ${recordedDurationSec}s` : ''}${recordedMetronomeMeta ? ` · Metronome ${escapeHtml(recordedMetronomeMeta)}` : ''}</span>
-              <span class="text-[11px] text-slate-400">Listen before submitting to teacher</span>
+              <span class="font-bold ${th.accentText}">Preview Ready${recordedDurationSec ? ` · ${recordedDurationSec}s` : ''}${recordedMetronomeMeta ? ` · Metronome ${escapeHtml(recordedMetronomeMeta)}` : ''}</span>
+              <span class="text-[11px] ${th.subText}">Listen before submitting to teacher</span>
             </div>
             <audio controls src="${recordedAudioDataUrl}" class="h-10 w-full"></audio>
             <div class="flex flex-wrap items-center gap-2.5">
@@ -7064,7 +7455,7 @@ function buildStudentAudioRecorderHtml(s, elig, resetTitle = false) {
                 Submit Clip to Teacher
               </button>
               <button type="button" onclick="discardStudentRecordedClip('${s.id}')"
-                class="min-h-[44px] px-4 py-2 rounded-xl bg-[#7F1D1D]/50 hover:bg-[#7F1D1D] border border-[#EF4444]/60 text-red-100 font-bold text-xs cursor-pointer transition whitespace-nowrap">
+                class="min-h-[44px] px-4 py-2 rounded-xl bg-[#D93025] hover:bg-[#B91C1C] text-white font-bold text-xs cursor-pointer transition whitespace-nowrap">
                 Discard Take
               </button>
             </div>
@@ -7077,17 +7468,18 @@ function buildStudentAudioRecorderHtml(s, elig, resetTitle = false) {
 
 function buildStudentAudioClipsHtml(s) {
   const myClips = appState.audioClips.filter(c => c.rollNo.toUpperCase() === s.rollNo.toUpperCase());
+  const th = getStudioThemeTokens();
   return `
-    <div class="rounded-2xl bg-[#0B1224] border border-[#1E3A8A]/70 p-4 sm:p-5 text-white shadow-md">
-      <div class="flex items-center justify-between pb-3 border-b border-[#1E3A8A]/50">
-        <h3 class="text-sm font-extrabold text-white">My Submitted Practice Clips</h3>
-        <span class="text-xs font-mono text-slate-300 tabular-nums">${myClips.length} total</span>
+    <div class="${th.panelCard}">
+      <div class="flex items-center justify-between pb-3 border-b ${th.divider}">
+        <h3 class="text-sm font-extrabold ${th.titleText}">My Submitted Practice Clips</h3>
+        <span class="text-xs font-mono ${th.subText} tabular-nums">${myClips.length} total</span>
       </div>
-      <div class="divide-y divide-[#1E3A8A]/40 text-xs">
+      <div class="divide-y ${th.divideY} text-xs">
         ${myClips.length ? myClips.map(c => `
           <div class="py-3.5 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2 font-bold">
-              <span class="font-mono text-xs text-white">${escapeHtml(c.title)}</span>
+              <span class="font-mono text-xs ${th.titleText}">${escapeHtml(c.title)}</span>
               <span class="${c.status==='Verified' ? 'text-[#22C55E]' : 'text-[#FCA5A5]'}">${c.status==='Verified' ? 'APPROVED' : escapeHtml(c.status)}</span>
             </div>
             <div class="text-[11px] text-slate-400">
@@ -7774,6 +8166,19 @@ function getPadCenterX(idx, count, W) {
 }
 
 function getBeatColorSet(level) {
+  const theme = getStudioTheme();
+  if (theme === 'simple') {
+    if (level === 3) return { main: '#D93025', glow: 'rgba(217, 48, 37, 0.35)', dim: '#FCE8E6', border: '#D93025', text: '#C5221F' };
+    if (level === 2) return { main: '#1E8E3E', glow: 'rgba(30, 142, 62, 0.32)', dim: '#E6F4EA', border: '#1E8E3E', text: '#137333' };
+    if (level === 1) return { main: '#1A73E8', glow: 'rgba(26, 115, 232, 0.3)', dim: '#E8F0FE', border: '#1A73E8', text: '#1967D2' };
+    return { main: '#9AA0A6', glow: 'rgba(154, 160, 166, 0.18)', dim: '#F1F3F4', border: '#DADCE0', text: '#70757A' };
+  }
+  if (theme === 'analog') {
+    if (level === 3) return { main: '#B91C1C', glow: 'rgba(185, 28, 28, 0.42)', dim: '#EBD4C8', border: '#991B1B', text: '#7F1D1D' };
+    if (level === 2) return { main: '#15803D', glow: 'rgba(21, 128, 61, 0.38)', dim: '#D9E8D6', border: '#166534', text: '#14532D' };
+    if (level === 1) return { main: '#B45309', glow: 'rgba(180, 83, 9, 0.35)', dim: '#EFE0C4', border: '#92400E', text: '#78350F' };
+    return { main: '#786855', glow: 'rgba(120, 104, 85, 0.2)', dim: '#E6DCC8', border: '#B5A48B', text: '#6B5B47' };
+  }
   if (level === 3) return { main: '#EF4444', glow: 'rgba(239, 68, 68, 0.55)', dim: '#450A0A', border: '#DC2626', text: '#FCA5A5' }; // Crimson Red Accent
   if (level === 2) return { main: '#22C55E', glow: 'rgba(34, 197, 94, 0.52)', dim: '#052E16', border: '#16A34A', text: '#86EFAC' }; // Emerald Green Regular
   if (level === 1) return { main: '#3B82F6', glow: 'rgba(59, 130, 246, 0.48)', dim: '#172554', border: '#2563EB', text: '#93C5FD' }; // Dark Blue Soft
@@ -7830,16 +8235,30 @@ function drawMetronomeCanvasFrame() {
     }
   }
 
-  // 1. Deep Black + Dark Blue Stage Backdrop
+  // 1. Theme-Aware Stage Backdrop
+  const theme = getStudioTheme();
   const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-  bgGrad.addColorStop(0, '#04070F');
-  bgGrad.addColorStop(0.58, '#0A1328');
-  bgGrad.addColorStop(1, '#050810');
+  if (theme === 'simple') {
+    bgGrad.addColorStop(0, '#FFFFFF');
+    bgGrad.addColorStop(1, '#F8F9FA');
+  } else if (theme === 'analog') {
+    bgGrad.addColorStop(0, '#FBF5E6');
+    bgGrad.addColorStop(0.65, '#F2E5C8');
+    bgGrad.addColorStop(1, '#E2CFA6');
+  } else {
+    bgGrad.addColorStop(0, '#04070F');
+    bgGrad.addColorStop(0.58, '#0A1328');
+    bgGrad.addColorStop(1, '#050810');
+  }
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle dark blue architectural stage lines
-  ctx.strokeStyle = 'rgba(30, 58, 138, 0.22)';
+  // Subtle architectural stage lines
+  ctx.strokeStyle = theme === 'simple'
+    ? 'rgba(60, 64, 67, 0.08)'
+    : theme === 'analog'
+      ? 'rgba(110, 88, 59, 0.16)'
+      : 'rgba(30, 58, 138, 0.22)';
   ctx.lineWidth = 1;
   for (let gy = 36; gy < H - 36; gy += 36) {
     ctx.beginPath();
@@ -7851,9 +8270,19 @@ function drawMetronomeCanvasFrame() {
   // Horizon floor line
   const floorY = H - 36;
   const floorGrad = ctx.createLinearGradient(0, floorY, W, floorY);
-  floorGrad.addColorStop(0, 'rgba(30, 58, 138, 0.15)');
-  floorGrad.addColorStop(0.5, 'rgba(34, 197, 94, 0.45)');
-  floorGrad.addColorStop(1, 'rgba(239, 68, 68, 0.45)');
+  if (theme === 'simple') {
+    floorGrad.addColorStop(0, '#DADCE0');
+    floorGrad.addColorStop(0.5, '#1E8E3E');
+    floorGrad.addColorStop(1, '#DADCE0');
+  } else if (theme === 'analog') {
+    floorGrad.addColorStop(0, 'rgba(110, 88, 59, 0.3)');
+    floorGrad.addColorStop(0.5, 'rgba(180, 83, 9, 0.65)');
+    floorGrad.addColorStop(1, 'rgba(185, 28, 28, 0.5)');
+  } else {
+    floorGrad.addColorStop(0, 'rgba(30, 58, 138, 0.15)');
+    floorGrad.addColorStop(0.5, 'rgba(34, 197, 94, 0.45)');
+    floorGrad.addColorStop(1, 'rgba(239, 68, 68, 0.45)');
+  }
   ctx.strokeStyle = floorGrad;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -8321,18 +8750,38 @@ function resetAdminMetronomeTone() {
 
 function buildMetronomeBeatPadsHtml() {
   const count = metronomeState.beatsPerBar;
-  const colsCls = count <= 4 ? 'grid-cols-4' : count <= 6 ? 'grid-cols-6' : count <= 8 ? 'grid-cols-4 sm:grid-cols-8' : 'grid-cols-4 sm:grid-cols-8';
+  const theme = getStudioTheme();
+  const colsCls = count <= 4 ? 'grid-cols-4' : count <= 6 ? 'grid-cols-6' : 'grid-cols-4 sm:grid-cols-8';
   let html = `<div class="grid ${colsCls} gap-2">`;
   for (let i = 0; i < count; i++) {
     const lvl = metronomeState.beatPattern[i] ?? (i === 0 ? 3 : 2);
     const label = lvl === 3 ? 'Accent' : lvl === 2 ? 'Beat' : lvl === 1 ? 'Soft' : 'Mute';
-    const cls = lvl === 3
-      ? 'bg-[#7F1D1D] border-[#EF4444] text-white'
-      : lvl === 2
-        ? 'bg-[#064E3B] border-[#22C55E] text-emerald-100'
-        : lvl === 1
-          ? 'bg-[#172554] border-[#3B82F6] text-blue-200'
-          : 'bg-[#070B14] border-slate-800 text-slate-500';
+    let cls = '';
+    if (theme === 'simple') {
+      cls = lvl === 3
+        ? 'bg-[#FCE8E6] border-[#D93025] text-[#C5221F]'
+        : lvl === 2
+          ? 'bg-[#E6F4EA] border-[#1E8E3E] text-[#137333]'
+          : lvl === 1
+            ? 'bg-[#E8F0FE] border-[#1A73E8] text-[#1967D2]'
+            : 'bg-[#F1F3F4] border-[#DADCE0] text-[#70757A]';
+    } else if (theme === 'analog') {
+      cls = lvl === 3
+        ? 'bg-[#7F1D1D] border-[#EF4444] text-[#FEF2F2]'
+        : lvl === 2
+          ? 'bg-[#14532D] border-[#4ADE80] text-[#ECFDF5]'
+          : lvl === 1
+            ? 'bg-[#78350F] border-[#F59E0B] text-[#FEF3C7]'
+            : 'bg-[#1A1612] border-[#4D3E2D] text-[#8E7C64]';
+    } else {
+      cls = lvl === 3
+        ? 'bg-[#7F1D1D] border-[#EF4444] text-white'
+        : lvl === 2
+          ? 'bg-[#064E3B] border-[#22C55E] text-emerald-100'
+          : lvl === 1
+            ? 'bg-[#172554] border-[#3B82F6] text-blue-200'
+            : 'bg-[#070B14] border-slate-800 text-slate-500';
+    }
     html += `
       <button type="button" data-metro-pad="${i}" onclick="cycleMetronomeBeatLevel(${i})"
         class="min-h-[48px] px-2 py-1.5 rounded-xl border-2 flex flex-col items-center justify-center transition-transform cursor-pointer ${cls}">
@@ -8349,15 +8798,14 @@ function buildMetronomeMetersPanelHtml() {
   const b = metronomeState.beatsPerBar;
   const u = metronomeState.beatUnit;
   const sub = metronomeState.subdivision;
+  const th = getStudioThemeTokens();
 
   const presetBtns = METRONOME_PRESET_METERS.map(([pb, pu]) => {
     const active = pb === b && pu === u;
     return `
       <button type="button" onclick="setMetronomeMeter(${pb}, ${pu})"
         class="min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold tabular-nums border transition whitespace-nowrap ${
-          active
-            ? 'bg-[#DC2626] border-[#EF4444] text-white shadow-sm'
-            : 'bg-[#0B1224] border-[#1E3A8A]/70 text-slate-200 hover:bg-[#172554]'
+          active ? th.meterBtnActive : th.meterBtnIdle
         }">
         ${pb}/${pu}
       </button>
@@ -8381,10 +8829,10 @@ function buildMetronomeMetersPanelHtml() {
     <div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-sm font-bold text-white">Time Signature &amp; Meter</h3>
-          <p class="text-[11px] text-slate-400">Any meter from 1/1 to 16/16 · Tap beats below to set Accent, Beat, Soft, or Mute</p>
+          <h3 class="text-sm font-bold ${th.titleText}">Time Signature &amp; Meter</h3>
+          <p class="text-[11px] ${th.subText}">Any meter from 1/1 to 16/16 · Tap beats below to set Accent, Beat, Soft, or Mute</p>
         </div>
-        <div class="text-lg font-extrabold font-mono tabular-nums text-[#22C55E]">${b}/${u}</div>
+        <div class="text-lg font-extrabold font-mono tabular-nums ${th.accentText}">${b}/${u}</div>
       </div>
 
       <!-- ALL PRESET METERS -->
@@ -8393,28 +8841,26 @@ function buildMetronomeMetersPanelHtml() {
       </div>
 
       <!-- CUSTOM NUMERATOR / DENOMINATOR + SUBDIVISION -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#1E3A8A]/50">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t ${th.divider}">
         <div class="space-y-1.5">
-          <label class="block text-[11px] font-semibold text-slate-300">Custom Time Signature</label>
+          <label class="block text-[11px] font-semibold ${th.subText}">Custom Time Signature</label>
           <div class="grid grid-cols-2 gap-2">
-            <select onchange="setMetronomeMeter(this.value, metronomeState.beatUnit)" class="min-h-[42px] px-3 py-2 rounded-lg bg-[#050810] border border-[#1E3A8A] text-white text-xs font-bold">
+            <select onchange="setMetronomeMeter(this.value, metronomeState.beatUnit)" class="min-h-[42px] px-3 py-2 rounded-lg ${th.input} text-xs font-bold">
               ${numOpts}
             </select>
-            <select onchange="setMetronomeMeter(metronomeState.beatsPerBar, this.value)" class="min-h-[42px] px-3 py-2 rounded-lg bg-[#050810] border border-[#1E3A8A] text-white text-xs font-bold">
+            <select onchange="setMetronomeMeter(metronomeState.beatsPerBar, this.value)" class="min-h-[42px] px-3 py-2 rounded-lg ${th.input} text-xs font-bold">
               ${denOpts}
             </select>
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <label class="block text-[11px] font-semibold text-slate-300">Subdivision</label>
+          <label class="block text-[11px] font-semibold ${th.subText}">Subdivision</label>
           <div class="grid grid-cols-4 gap-1.5">
             ${subDefs.map(sd => `
               <button type="button" onclick="setMetronomeSubdivision(${sd.v})"
                 class="min-h-[42px] px-1.5 py-1.5 rounded-lg text-[11px] font-bold border transition whitespace-nowrap ${
-                  sub === sd.v
-                    ? 'bg-[#16A34A] border-[#22C55E] text-white'
-                    : 'bg-[#050810] border-[#1E3A8A]/70 text-slate-300 hover:bg-[#172554]'
+                  sub === sd.v ? th.subBtnActive : th.subBtnIdle
                 }">
                 ${sd.v}×
               </button>
@@ -8424,10 +8870,10 @@ function buildMetronomeMetersPanelHtml() {
       </div>
 
       <!-- INTERACTIVE BEAT ACCENT STRIP -->
-      <div class="space-y-2 pt-2 border-t border-[#1E3A8A]/50">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-          <span class="font-semibold text-slate-200">Beat Accent Pattern</span>
-          <span><span class="text-[#EF4444] font-bold">Red</span> Accent · <span class="text-[#22C55E] font-bold">Green</span> Beat · <span class="text-[#60A5FA] font-bold">Blue</span> Soft · <span class="text-slate-500 font-bold">Dark</span> Mute</span>
+      <div class="space-y-2 pt-2 border-t ${th.divider}">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] ${th.subText}">
+          <span class="font-semibold ${th.titleText}">Beat Accent Pattern</span>
+          <span><span class="text-[#EF4444] font-bold">Red</span> Accent · <span class="text-[#16A34A] font-bold">Green</span> Beat · <span class="text-[#2563EB] font-bold">Blue</span> Soft · <span class="opacity-65 font-bold">Muted</span></span>
         </div>
         ${buildMetronomeBeatPadsHtml()}
       </div>
@@ -8654,60 +9100,64 @@ function renderMetronomeTab(el, isAdmin) {
   bindMetronomeKeyboardOnce();
   getActiveMetronomeSoundMode();
   const volPct = Math.round(metronomeState.volume * 100);
+  const th = getStudioThemeTokens();
 
   el.innerHTML = `
     <div class="max-w-5xl mx-auto space-y-4">
-      <!-- MAIN DARK BLUE & BLACK STUDIO CHASSIS -->
-      <div class="rounded-2xl bg-[#050810] border border-[#1E3A8A]/80 shadow-xl overflow-hidden text-white">
+      <!-- MAIN METRONOME STUDIO CHASSIS -->
+      <div class="${th.chassis}">
         <!-- TSM BRAND HEADER BAR -->
-        <div class="px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#050810] via-[#0F172A] to-[#050810] border-b border-[#1E3A8A]/60 flex flex-wrap items-center justify-between gap-3">
+        <div class="${th.header}">
           <div class="flex items-center gap-3 min-w-0">
             <!-- TSM LOGO EMBLEM -->
-            <svg class="w-10 h-10 shrink-0 rounded-xl shadow-md" viewBox="0 0 64 64" aria-label="TSM Logo">
-              <rect x="0" y="0" width="64" height="64" rx="14" fill="#0F172A"/>
-              <rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="#1E3A8A" stroke-width="2.5"/>
-              <text x="11" y="40" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="22" fill="#FFFFFF">TS</text>
+            <svg class="w-10 h-10 shrink-0 rounded-xl" viewBox="0 0 64 64" aria-label="TSM Logo">
+              <rect x="0" y="0" width="64" height="64" rx="14" fill="${th.logoBg}"/>
+              <rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="${th.logoBorder}" stroke-width="2.5"/>
+              <text x="11" y="40" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="22" fill="${th.logoText}">TS</text>
               <text x="38" y="40" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="22" fill="#EF4444">M</text>
             </svg>
             <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-extrabold tracking-wide uppercase truncate text-white">
+              <div class="text-xs sm:text-sm font-extrabold tracking-wide uppercase truncate ${th.titleText}">
                 TIKARIYA'S SCHOOL OF <span class="text-[#EF4444]">M</span>USIC
               </div>
-              <div class="text-[11px] text-slate-400 truncate">
-                Studio Metronome · <span id="metroHeaderMeta" class="text-[#86EFAC] font-semibold tabular-nums">${metronomeState.beatsPerBar}/${metronomeState.beatUnit} · ${metronomeState.bpm} BPM · ${getTempoMarking(metronomeState.bpm)}</span>
+              <div class="text-[11px] ${th.subText} truncate">
+                Studio Metronome · <span id="metroHeaderMeta" class="${th.accentText} font-semibold tabular-nums">${metronomeState.beatsPerBar}/${metronomeState.beatUnit} · ${metronomeState.bpm} BPM · ${getTempoMarking(metronomeState.bpm)}</span>
               </div>
             </div>
           </div>
-          <div id="metroBeatCounterText" class="text-xs font-mono font-bold text-slate-300 tabular-nums whitespace-nowrap">
-            ${metronomeState.isPlaying ? `Beat ${metronomeState.activeBeatIndex + 1} of ${metronomeState.beatsPerBar} · ${metronomeState.beatsPerBar}/${metronomeState.beatUnit}` : `Ready · ${metronomeState.beatsPerBar}/${metronomeState.beatUnit}`}
+          <div class="flex flex-wrap items-center gap-2.5">
+            ${isAdmin ? buildStudioThemeSelectorHtml() : ''}
+            <div id="metroBeatCounterText" class="text-xs font-mono font-bold ${th.subText} tabular-nums whitespace-nowrap">
+              ${metronomeState.isPlaying ? `Beat ${metronomeState.activeBeatIndex + 1} of ${metronomeState.beatsPerBar} · ${metronomeState.beatsPerBar}/${metronomeState.beatUnit}` : `Ready · ${metronomeState.beatsPerBar}/${metronomeState.beatUnit}`}
+            </div>
           </div>
         </div>
 
         <!-- BOUNCING BALL STAGE -->
-        <div class="p-3 sm:p-5 bg-[#04070F] border-b border-[#1E3A8A]/50">
-          <div class="relative w-full h-[190px] sm:h-[230px] rounded-xl overflow-hidden border border-[#1E3A8A]/70 bg-[#04070F]">
+        <div class="${th.stageWrap}">
+          <div class="${th.stageFrame}">
             <canvas id="metronomeCanvas" class="w-full h-full block"></canvas>
           </div>
         </div>
 
         <!-- PRIMARY TEMPO & TRANSPORT DECK -->
-        <div class="p-4 sm:p-6 bg-[#0B1224] space-y-5">
+        <div class="${th.metroDeck}">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
             <!-- BIG BPM READOUT & STEPPER -->
             <div class="lg:col-span-7 space-y-3.5">
               <div class="flex flex-wrap items-end justify-between gap-3">
                 <div class="flex items-baseline gap-2.5">
-                  <span id="metroBpmDisplay" class="text-5xl sm:text-6xl font-extrabold font-mono tabular-nums tracking-tight text-white leading-none">${metronomeState.bpm}</span>
+                  <span id="metroBpmDisplay" class="text-5xl sm:text-6xl font-extrabold font-mono tabular-nums tracking-tight ${th.titleText} leading-none">${metronomeState.bpm}</span>
                   <div>
-                    <div class="text-xs font-bold text-[#22C55E] uppercase tracking-wider">BPM</div>
-                    <div id="metroTempoMarking" class="text-xs font-semibold text-slate-300">${getTempoMarking(metronomeState.bpm)}</div>
+                    <div class="text-xs font-bold ${th.accentText} uppercase tracking-wider">BPM</div>
+                    <div id="metroTempoMarking" class="text-xs font-semibold ${th.subText}">${getTempoMarking(metronomeState.bpm)}</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <label for="metroBpmInput" class="text-[11px] font-semibold text-slate-400">Exact (30–300)</label>
+                  <label for="metroBpmInput" class="text-[11px] font-semibold ${th.subText}">Exact (30–300)</label>
                   <input id="metroBpmInput" type="number" min="30" max="300" value="${metronomeState.bpm}"
                     onchange="setMetronomeBpm(this.value)"
-                    class="w-20 min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[#050810] border border-[#1E3A8A] text-white text-sm font-mono font-bold text-center tabular-nums focus:outline-none focus:border-[#22C55E]" />
+                    class="w-20 min-h-[40px] px-2.5 py-1.5 rounded-lg ${th.input} text-sm font-mono font-bold text-center tabular-nums focus:outline-none" />
                 </div>
               </div>
 
@@ -8715,8 +9165,8 @@ function renderMetronomeTab(el, isAdmin) {
               <div class="space-y-1">
                 <input id="metroBpmSlider" type="range" min="30" max="300" step="1" value="${metronomeState.bpm}"
                   oninput="setMetronomeBpm(this.value)"
-                  class="w-full tsm-metro-range" />
-                <div class="flex justify-between text-[10px] font-mono text-slate-400 tabular-nums">
+                  class="w-full ${th.rangeCls}" />
+                <div class="flex justify-between text-[10px] font-mono ${th.subText} tabular-nums">
                   <span>30</span>
                   <span>80</span>
                   <span>120</span>
@@ -8731,9 +9181,7 @@ function renderMetronomeTab(el, isAdmin) {
                 ${[-10, -5, -1, 1, 5, 10].map(d => `
                   <button type="button" onclick="stepMetronomeBpm(${d})"
                     class="min-h-[44px] rounded-xl border text-xs font-extrabold font-mono tabular-nums transition active:scale-95 ${
-                      d < 0
-                        ? 'bg-[#050810] border-[#1E3A8A] text-[#FCA5A5] hover:bg-[#450A0A]/70 hover:border-[#EF4444]'
-                        : 'bg-[#050810] border-[#1E3A8A] text-[#86EFAC] hover:bg-[#052E16]/70 hover:border-[#22C55E]'
+                      d < 0 ? th.stepperNeg : th.stepperPos
                     }">
                     ${d > 0 ? '+' + d : d}
                   </button>
@@ -8747,26 +9195,26 @@ function renderMetronomeTab(el, isAdmin) {
                 <button id="metroPlayToggleBtn" type="button" onclick="toggleMetronomePlay()"
                   class="min-h-[54px] px-6 py-3 rounded-xl font-extrabold text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5 transition active:scale-[0.98] ${
                     metronomeState.isPlaying
-                      ? 'bg-[#DC2626] hover:bg-[#B91C1C] text-white shadow-lg shadow-red-950/60'
-                      : 'bg-[#16A34A] hover:bg-[#15803D] text-white shadow-lg shadow-emerald-950/60'
+                      ? 'bg-[#D93025] hover:bg-[#B91C1C] text-white shadow-sm'
+                      : (th.id === 'simple' ? 'bg-[#1E8E3E] hover:bg-[#137333] text-white shadow-sm' : 'bg-[#16A34A] hover:bg-[#15803D] text-white shadow-sm')
                   }">
                   ${metronomeState.isPlaying
                     ? `<svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Stop</span>`
                     : `<svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Start</span>`}
                 </button>
                 <button type="button" onclick="handleMetronomeTapTempo()"
-                  class="min-h-[54px] px-4 py-3 rounded-xl bg-[#172554] hover:bg-[#1E3A8A] active:scale-[0.97] border border-[#3B82F6]/60 text-white text-sm font-extrabold transition">
+                  class="min-h-[54px] px-4 py-3 rounded-xl ${th.secondaryBtn} active:scale-[0.97] text-sm font-extrabold transition">
                   Tap Tempo
                 </button>
               </div>
 
               <!-- LOUDNESS / VOLUME CONTROL -->
-              <div class="p-3 rounded-xl bg-[#050810] border border-[#1E3A8A]/70 space-y-1.5">
+              <div class="p-3 ${th.subPanel} space-y-1.5">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="font-bold text-slate-200">Loudness Output</span>
-                  <span id="metroVolLabel" class="font-mono font-bold text-[#22C55E] tabular-nums">${volPct === 0 ? 'Muted' : volPct + '%'}</span>
+                  <span class="font-bold ${th.titleText}">Loudness Output</span>
+                  <span id="metroVolLabel" class="font-mono font-bold ${th.accentText} tabular-nums">${volPct === 0 ? 'Muted' : volPct + '%'}</span>
                 </div>
-                <input type="range" min="0" max="180" step="5" value="${volPct}" oninput="setMetronomeVolume(this.value)" class="w-full tsm-metro-range" />
+                <input type="range" min="0" max="180" step="5" value="${volPct}" oninput="setMetronomeVolume(this.value)" class="w-full ${th.rangeCls}" />
               </div>
             </div>
           </div>
@@ -8774,7 +9222,7 @@ function renderMetronomeTab(el, isAdmin) {
       </div>
 
       <!-- TIME SIGNATURE & BEAT PATTERN PANEL -->
-      <div id="metroMetersPanelHost" class="rounded-2xl bg-[#0B1224] border border-[#1E3A8A]/70 p-4 sm:p-5 text-white shadow-md">
+      <div id="metroMetersPanelHost" class="${th.panelCard}">
         ${buildMetronomeMetersPanelHtml()}
       </div>
 
@@ -8791,6 +9239,905 @@ function renderMetronomeTab(el, isAdmin) {
     drawMetronomeCanvasFrame();
     if (metronomeState.isPlaying) startMetronomeAnimationLoop();
   });
+}
+
+// ==========================================
+// 17B. CLASSIC INDIAN MUSICAL MOTIF HOLIDAY POP-UP & CLASS RESUME WHATSAPP ENGINE
+// ==========================================
+let holidayFlowHandledThisOpen = false;
+let holidayBannerClosePendingSecurityCheck = false;
+let holidayWaQueueBatchFilter = 'ALL';
+let holidayWaQueueStatusFilter = 'ALL';
+let holidayWaQueueSearch = '';
+let holidayBannerEscBound = false;
+
+function resetHolidayOpenFlowState() {
+  holidayFlowHandledThisOpen = false;
+  holidayBannerClosePendingSecurityCheck = false;
+}
+
+function getActiveHolidayNotice() {
+  appState.holidayNotice = normalizeHolidayNotice(appState.holidayNotice);
+  return appState.holidayNotice;
+}
+
+function formatLongHolidayDate(isoStr) {
+  const s = String(isoStr || '').trim();
+  if (!s) return '—';
+  const d = parseLocalDate(s);
+  if (isNaN(d.getTime())) return s;
+  try {
+    return d.toLocaleDateString('en-IN', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  } catch (e) {
+    return s;
+  }
+}
+
+function formatShortHolidayDate(isoStr) {
+  const s = String(isoStr || '').trim();
+  if (!s) return '—';
+  const d = parseLocalDate(s);
+  if (isNaN(d.getTime())) return s;
+  try {
+    return d.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  } catch (e) {
+    return s;
+  }
+}
+
+function addDaysToIsoDate(isoStr, daysToAdd) {
+  const d = parseLocalDate(isoStr);
+  d.setDate(d.getDate() + Number(daysToAdd || 0));
+  return formatLocalDate(d);
+}
+
+function evaluateHolidayStatus(noticeObj = null, nowDate = new Date()) {
+  const notice = normalizeHolidayNotice(noticeObj || getActiveHolidayNotice());
+  const todayIso = formatLocalDate(nowDate);
+  const hour = nowDate.getHours();
+
+  const startOk = !notice.startDate || todayIso >= notice.startDate;
+  const isHolidayActive = Boolean(notice.enabled && notice.endDate && startOk && todayIso <= notice.endDate);
+  const isResumeEve = Boolean(notice.enabled && notice.endDate && todayIso === notice.endDate && hour >= 17);
+  const isResumeDay = Boolean(notice.enabled && notice.resumeDate && todayIso === notice.resumeDate);
+  const isResumeWindow = isResumeEve || isResumeDay;
+
+  let daysUntilResume = null;
+  if (notice.resumeDate) {
+    const todayMid = parseLocalDate(todayIso).getTime();
+    const resumeMid = parseLocalDate(notice.resumeDate).getTime();
+    daysUntilResume = Math.round((resumeMid - todayMid) / (24 * 60 * 60 * 1000));
+  }
+
+  let countdownLabel = '';
+  if (daysUntilResume !== null) {
+    if (daysUntilResume > 1) countdownLabel = `${daysUntilResume} Days Remaining`;
+    else if (daysUntilResume === 1) countdownLabel = 'Resumes Tomorrow';
+    else if (daysUntilResume === 0) countdownLabel = 'Resumes Today';
+    else countdownLabel = 'Classes Resumed';
+  }
+
+  return {
+    notice,
+    todayIso,
+    hour,
+    isHolidayActive,
+    isResumeEve,
+    isResumeDay,
+    isResumeWindow,
+    daysUntilResume,
+    countdownLabel,
+    endDateLong: formatLongHolidayDate(notice.endDate),
+    resumeDateLong: formatLongHolidayDate(notice.resumeDate),
+    endDateShort: formatShortHolidayDate(notice.endDate),
+    resumeDateShort: formatShortHolidayDate(notice.resumeDate)
+  };
+}
+
+function getHolidayLotusCornerSvg(positionCls) {
+  return `
+    <svg class="pointer-events-none select-none absolute ${positionCls} w-8 h-8 sm:w-9 sm:h-9 text-[#B68938]" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M4 4 C14 4, 24 8, 30 14 C22 14, 14 22, 14 30 C8 24, 4 14, 4 4 Z" stroke="currentColor" stroke-width="1.35" fill="#FBF7EE"/>
+      <path d="M4 4 C18 6, 28 14, 34 24 C25 22, 19 26, 16 34 C10 26, 6 16, 4 4 Z" stroke="currentColor" stroke-width="1.1" fill="none" opacity="0.82"/>
+      <path d="M5 5 C11 11, 17 17, 23 23" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" opacity="0.72"/>
+      <path d="M10 4 C17 3, 25 5, 31 9 C26 11, 21 11, 16 10" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"/>
+      <path d="M4 10 C3 17, 5 25, 9 31 C11 26, 11 21, 10 16" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"/>
+      <circle cx="26.5" cy="26.5" r="1.4" fill="currentColor" opacity="0.8"/>
+    </svg>
+  `;
+}
+
+function getHolidayInstrumentsCrestSvg() {
+  return `
+    <svg class="w-44 sm:w-52 h-14 mx-auto text-[#DFBD74]" viewBox="0 0 260 76" fill="none" aria-hidden="true">
+      <!-- Sitar (Left) -->
+      <g transform="translate(14, 6)">
+        <ellipse cx="22" cy="46" rx="15" ry="13" stroke="currentColor" stroke-width="1.45"/>
+        <ellipse cx="22" cy="46" rx="10.5" ry="8.5" stroke="currentColor" stroke-width="0.95" opacity="0.75"/>
+        <path d="M18 46 L26 46" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M33 37 L77 10 L82 17 L37 44 Z" stroke="currentColor" stroke-width="1.35"/>
+        <path d="M41 34 L45 40 M47 30 L51 36 M53 26 L57 32 M59 22 L63 28 M65 18 L69 24 M71 14 L75 20" stroke="currentColor" stroke-width="0.9" opacity="0.85"/>
+        <circle cx="76" cy="7" r="2" stroke="currentColor" stroke-width="1"/>
+        <circle cx="83" cy="11" r="2" stroke="currentColor" stroke-width="1"/>
+        <circle cx="86" cy="18" r="2" stroke="currentColor" stroke-width="1"/>
+        <path d="M22 44 L79 13" stroke="currentColor" stroke-width="0.75" opacity="0.7"/>
+      </g>
+      <!-- Tanpura (Center) -->
+      <g transform="translate(96, 8)">
+        <circle cx="20" cy="46" r="14" stroke="currentColor" stroke-width="1.45"/>
+        <circle cx="20" cy="46" r="9.5" stroke="currentColor" stroke-width="0.95" opacity="0.72"/>
+        <path d="M15 47 L25 47" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M31 37 L74 11 L78 17 L35 43 Z" stroke="currentColor" stroke-width="1.35"/>
+        <circle cx="74" cy="7.5" r="2" stroke="currentColor" stroke-width="1"/>
+        <circle cx="81" cy="12" r="2" stroke="currentColor" stroke-width="1"/>
+        <circle cx="82" cy="19.5" r="2" stroke="currentColor" stroke-width="1"/>
+        <path d="M20 46 L76 14" stroke="currentColor" stroke-width="0.8" opacity="0.78"/>
+        <path d="M21.5 48 L77.5 16" stroke="currentColor" stroke-width="0.65" opacity="0.58"/>
+      </g>
+      <!-- Bamboo Bansuri Flute (Right) -->
+      <g transform="translate(154, 18)">
+        <path d="M6 42 L84 4 L88 11 L10 49 Z" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="20" cy="39" r="1.8" fill="currentColor"/>
+        <circle cx="33" cy="32.5" r="1.8" fill="currentColor"/>
+        <circle cx="42" cy="28" r="1.8" fill="currentColor"/>
+        <circle cx="51" cy="23.5" r="1.8" fill="currentColor"/>
+        <circle cx="60" cy="19" r="1.8" fill="currentColor"/>
+        <circle cx="69" cy="14.5" r="1.8" fill="currentColor"/>
+        <circle cx="77" cy="10.5" r="1.6" stroke="currentColor" stroke-width="1.1"/>
+        <path d="M25 33 L29 40 M72 10 L76 17" stroke="currentColor" stroke-width="0.9" opacity="0.75"/>
+      </g>
+    </svg>
+  `;
+}
+
+function openHolidayBannerPopup(options = {}) {
+  const overlay = document.getElementById('holidayBannerOverlay');
+  if (!overlay) return;
+  const isPreview = Boolean(options && options.preview);
+  const info = evaluateHolidayStatus(options && options.overrideNotice ? options.overrideNotice : null);
+  const isAdmin = Boolean(currentUser && currentUser.role === 'admin');
+  const showEveWaCta = isAdmin && !isPreview && info.isResumeEve;
+
+  const waStats = getHolidayWaSentStats(info.notice);
+
+  overlay.innerHTML = `
+    <div class="tsm-holiday-card relative w-full max-w-[540px] rounded-xl p-2 sm:p-2.5 my-auto">
+      <div class="tsm-holiday-frame relative rounded-lg overflow-hidden bg-[#FBF7EE]">
+        ${getHolidayLotusCornerSvg('top-2 left-2')}
+        ${getHolidayLotusCornerSvg('top-2 right-2 -scale-x-100')}
+        ${getHolidayLotusCornerSvg('bottom-2 left-2 -scale-y-100')}
+        ${getHolidayLotusCornerSvg('bottom-2 right-2 -scale-x-100 -scale-y-100')}
+
+        <!-- ROYAL BURGUNDY CREST HEADER -->
+        <div class="tsm-holiday-header relative px-6 pt-5 pb-4 text-center border-b border-[#B68938]">
+          ${isPreview ? `<div class="absolute top-2.5 right-11 text-[10px] font-semibold tracking-wider uppercase text-[#E7C882]/85">Preview</div>` : ''}
+          ${getHolidayInstrumentsCrestSvg()}
+          <div class="mt-1.5 text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-[#E7C882]">
+            TIKARIYA'S SCHOOL OF MUSIC
+          </div>
+        </div>
+
+        <!-- ARCHIVAL IVORY CONTENT -->
+        <div class="px-5 sm:px-8 pt-6 pb-6 sm:pb-7 text-center">
+          <h2 id="holidayBannerHeading" class="tsm-holiday-serif text-2xl sm:text-[32px] font-bold leading-tight text-[#1C1917]" style="text-wrap: balance;">
+            ${escapeHtml(info.notice.title || 'Academy Holidays Active')}
+          </h2>
+
+          <!-- HAIRLINE SCHEDULE BLOCK -->
+          <div class="mt-5 border-t border-[#C8A45D]/75 text-left">
+            <div class="py-3 px-3 sm:px-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3">
+              <span class="tsm-holiday-body text-xs sm:text-sm font-semibold text-[#5C4938]">Holidays Until</span>
+              <span class="tsm-holiday-body text-sm sm:text-base font-semibold text-[#1C1917] tabular-nums">${escapeHtml(info.endDateLong)}</span>
+            </div>
+
+            <div class="py-3.5 px-3 sm:px-4 bg-[#F1DFB6]/80 border-y border-[#C8A45D] flex items-center justify-between gap-3">
+              <div>
+                <div class="tsm-holiday-body text-xs sm:text-sm font-semibold text-[#4A1424]">Classes Resume</div>
+                <div class="tsm-holiday-body text-sm sm:text-base font-bold text-[#1C1917] tabular-nums">${escapeHtml(info.resumeDateLong)}</div>
+              </div>
+              ${info.countdownLabel ? `
+                <div class="text-right shrink-0 pl-2 border-l border-[#C8A45D]/70">
+                  <div class="tsm-holiday-body text-xs sm:text-sm font-bold text-[#4A1424] tabular-nums leading-tight">${escapeHtml(info.countdownLabel)}</div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- RIYAZ NOTE -->
+          <p class="tsm-holiday-body mt-5 text-sm sm:text-[15px] leading-relaxed text-[#2C241E] max-w-md mx-auto">
+            ${escapeHtml(info.notice.message)}
+          </p>
+
+          <!-- PRIMARY ACTION -->
+          <div class="mt-6 space-y-2.5">
+            ${showEveWaCta ? `
+              <button type="button" onclick="closeHolidayBannerOverlay(true); openHolidayWhatsAppQueueModal({ autoTriggered: true });" class="w-full min-h-[46px] px-5 py-2.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold tracking-wide transition whitespace-nowrap">
+                Prepare Tomorrow's WhatsApp Resume Queue (${waStats.pendingCount} pending)
+              </button>
+            ` : ''}
+
+            <button type="button" onclick="closeHolidayBannerOverlay()" class="w-full min-h-[48px] px-6 py-3 rounded-lg bg-[#4A1424] hover:bg-[#360D19] active:scale-[0.99] text-[#F5DC9B] text-sm sm:text-base font-semibold tracking-wide transition shadow-sm whitespace-nowrap">
+              ${isPreview ? 'Close Preview' : 'Continue to Portal'}
+            </button>
+          </div>
+
+          ${isAdmin && !isPreview ? `
+            <div class="mt-3.5 flex items-center justify-center gap-3 text-xs text-[#6B5B4E]">
+              <button type="button" onclick="closeHolidayBannerOverlay(true); openHolidaySettingsModal();" class="hover:text-[#4A1424] underline underline-offset-2 font-medium whitespace-nowrap">Edit Holiday Dates</button>
+              <span aria-hidden="true">&middot;</span>
+              <button type="button" onclick="closeHolidayBannerOverlay(true); openHolidayWhatsAppQueueModal();" class="hover:text-[#4A1424] underline underline-offset-2 font-medium whitespace-nowrap">WhatsApp Resume Queue (${waStats.sentCount}/${waStats.totalWithPhone})</button>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+
+  overlay.classList.remove('hidden');
+  bindHolidayBannerEscKey();
+}
+
+function openClassResumeStudentPopup(stuObj = null, options = {}) {
+  const overlay = document.getElementById('holidayBannerOverlay');
+  if (!overlay) return;
+  const stu = stuObj || (currentUser && currentUser.role === 'student' ? appState.students.find(x => x.id === currentUser.studentId) : null);
+  const info = evaluateHolidayStatus();
+  const isPreview = Boolean(options && options.preview);
+  const headingText = info.isResumeEve ? 'Classes Resume Tomorrow' : 'Classes Resume Today';
+  const batchLine = stu && stu.batch ? `Your Batch Timing: ${stu.batch}` : 'Regular Batch Timings Apply';
+
+  overlay.innerHTML = `
+    <div class="tsm-holiday-card relative w-full max-w-[540px] rounded-xl p-2 sm:p-2.5 my-auto">
+      <div class="tsm-holiday-frame relative rounded-lg overflow-hidden bg-[#FBF7EE]">
+        ${getHolidayLotusCornerSvg('top-2 left-2')}
+        ${getHolidayLotusCornerSvg('top-2 right-2 -scale-x-100')}
+        ${getHolidayLotusCornerSvg('bottom-2 left-2 -scale-y-100')}
+        ${getHolidayLotusCornerSvg('bottom-2 right-2 -scale-x-100 -scale-y-100')}
+
+        <div class="tsm-holiday-header relative px-6 pt-5 pb-4 text-center border-b border-[#B68938]">
+          ${getHolidayInstrumentsCrestSvg()}
+          <div class="mt-1.5 text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-[#E7C882]">
+            TIKARIYA'S SCHOOL OF MUSIC
+          </div>
+        </div>
+
+        <div class="px-5 sm:px-8 pt-6 pb-6 sm:pb-7 text-center">
+          <h2 id="holidayBannerHeading" class="tsm-holiday-serif text-2xl sm:text-[32px] font-bold leading-tight text-[#1C1917]" style="text-wrap: balance;">
+            ${escapeHtml(headingText)}
+          </h2>
+
+          <div class="mt-5 py-3.5 px-4 bg-[#F1DFB6]/80 border-y border-[#C8A45D] text-center space-y-1">
+            <div class="tsm-holiday-body text-sm sm:text-base font-bold text-[#1C1917] tabular-nums">${escapeHtml(info.resumeDateLong)}</div>
+            <div class="tsm-holiday-body text-xs sm:text-sm font-semibold text-[#4A1424]">${escapeHtml(batchLine)}</div>
+          </div>
+
+          <p class="tsm-holiday-body mt-5 text-sm sm:text-[15px] leading-relaxed text-[#2C241E] max-w-md mx-auto">
+            Welcome back${stu && stu.name ? `, ${escapeHtml(stu.name)}` : ''}! Regular music sessions resume on schedule. Please bring your instrument and practice notes on time.
+          </p>
+
+          <div class="mt-6">
+            <button type="button" onclick="closeHolidayBannerOverlay()" class="w-full min-h-[48px] px-6 py-3 rounded-lg bg-[#4A1424] hover:bg-[#360D19] active:scale-[0.99] text-[#F5DC9B] text-sm sm:text-base font-semibold tracking-wide transition shadow-sm whitespace-nowrap">
+              ${isPreview ? 'Close Preview' : 'Continue to Portal'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  overlay.classList.remove('hidden');
+  bindHolidayBannerEscKey();
+}
+
+function bindHolidayBannerEscKey() {
+  if (holidayBannerEscBound) return;
+  holidayBannerEscBound = true;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const overlay = document.getElementById('holidayBannerOverlay');
+      if (overlay && !overlay.classList.contains('hidden')) {
+        closeHolidayBannerOverlay();
+      }
+    }
+  });
+}
+
+function closeHolidayBannerOverlay(skipQueuedSecurity = false) {
+  const overlay = document.getElementById('holidayBannerOverlay');
+  if (overlay) overlay.classList.add('hidden');
+  const shouldShowSec = !skipQueuedSecurity && holidayBannerClosePendingSecurityCheck;
+  holidayBannerClosePendingSecurityCheck = false;
+  if (shouldShowSec && currentUser && currentUser.role === 'student') {
+    setTimeout(() => maybeShowStudentSecurityPopup(), 180);
+  }
+}
+
+function buildHolidayWaMessageForStudent(stu, noticeObj = null) {
+  const info = evaluateHolidayStatus(noticeObj || getActiveHolidayNotice());
+  const tpl = info.notice.waTemplate || DEFAULT_HOLIDAY_NOTICE.waTemplate;
+  const studentName = stu && stu.name ? stu.name : 'Student';
+  const rollNo = stu && stu.rollNo ? stu.rollNo : '';
+  const batch = stu && stu.batch ? stu.batch : 'regular';
+  return tpl
+    .replace(/\{name\}/gi, studentName)
+    .replace(/\{rollNo\}/gi, rollNo)
+    .replace(/\{batch\}/gi, batch)
+    .replace(/\{resumeDate\}/gi, info.resumeDateLong)
+    .replace(/\{endDate\}/gi, info.endDateLong);
+}
+
+function buildHolidayWaGroupMessage(noticeObj = null) {
+  const info = evaluateHolidayStatus(noticeObj || getActiveHolidayNotice());
+  const tpl = info.notice.waGroupTemplate || DEFAULT_HOLIDAY_NOTICE.waGroupTemplate;
+  return tpl
+    .replace(/\{resumeDate\}/gi, info.resumeDateLong)
+    .replace(/\{endDate\}/gi, info.endDateLong);
+}
+
+function getHolidayWaSentBucket(noticeObj = null) {
+  const notice = normalizeHolidayNotice(noticeObj || getActiveHolidayNotice());
+  const key = notice.resumeDate || 'default';
+  if (!notice.waSentMap[key] || typeof notice.waSentMap[key] !== 'object') {
+    notice.waSentMap[key] = {};
+  }
+  return { key, bucket: notice.waSentMap[key] };
+}
+
+function getHolidayWaSentStats(noticeObj = null) {
+  const notice = normalizeHolidayNotice(noticeObj || getActiveHolidayNotice());
+  const key = notice.resumeDate || 'default';
+  const bucket = (notice.waSentMap && notice.waSentMap[key] && typeof notice.waSentMap[key] === 'object') ? notice.waSentMap[key] : {};
+  const students = Array.isArray(appState.students) ? appState.students : [];
+  const withPhone = students.filter(s => String(s.phone || s.parentPhone || '').replace(/\D+/g, '').slice(-10).length === 10);
+  const sentCount = students.filter(s => Boolean(bucket[s.id])).length;
+  const pendingCount = Math.max(0, withPhone.filter(s => !bucket[s.id]).length);
+  return {
+    totalStudents: students.length,
+    totalWithPhone: withPhone.length,
+    sentCount,
+    pendingCount,
+    bucket
+  };
+}
+
+function launchSafeWhatsAppUrl(phone10Digits, messageText) {
+  const cleanPhone = String(phone10Digits || '').replace(/\D+/g, '').slice(-10);
+  const waUrl = cleanPhone.length === 10
+    ? `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(messageText)}`
+    : `https://wa.me/?text=${encodeURIComponent(messageText)}`;
+  const a = document.createElement('a');
+  a.href = waUrl;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => a.remove(), 200);
+}
+
+function maybeAutoDispatchResumePush() {
+  if (!currentUser || currentUser.role !== 'admin') return false;
+  const info = evaluateHolidayStatus();
+  if (!info.isResumeWindow || !info.notice.resumeDate) return false;
+  if (info.notice.resumePushSentFor === info.notice.resumeDate) return false;
+
+  const body = buildHolidayWaGroupMessage(info.notice);
+  info.notice.resumePushSentFor = info.notice.resumeDate;
+  appState.holidayNotice = info.notice;
+  dispatchPushAlert('ALL', "Classes Resume — TIKARIYA'S SCHOOL OF MUSIC", body);
+  showToast(`Automatic Class Resume notice sent to all students (${info.resumeDateShort})`);
+  return true;
+}
+
+function runAppOpenHolidayFlow() {
+  if (!currentUser) return;
+  if (holidayFlowHandledThisOpen) return;
+
+  const info = evaluateHolidayStatus();
+  const isAdmin = currentUser.role === 'admin';
+  const isStudent = currentUser.role === 'student';
+
+  if (isAdmin && info.isResumeWindow) {
+    maybeAutoDispatchResumePush();
+  }
+
+  if (info.isHolidayActive) {
+    holidayFlowHandledThisOpen = true;
+    holidayBannerClosePendingSecurityCheck = isStudent;
+    openHolidayBannerPopup({ preview: false });
+    return;
+  }
+
+  if (info.isResumeDay) {
+    holidayFlowHandledThisOpen = true;
+    if (isAdmin) {
+      const stats = getHolidayWaSentStats(info.notice);
+      if (stats.pendingCount > 0 || stats.totalStudents === 0) {
+        openHolidayWhatsAppQueueModal({ autoTriggered: true });
+      }
+    } else if (isStudent) {
+      holidayBannerClosePendingSecurityCheck = true;
+      openClassResumeStudentPopup();
+    }
+    return;
+  }
+
+  holidayFlowHandledThisOpen = true;
+  if (isStudent) {
+    maybeShowStudentSecurityPopup();
+  }
+}
+
+function maybeTriggerHolidayFlowAfterCloudSync() {
+  if (!currentUser) return;
+  const overlay = document.getElementById('holidayBannerOverlay');
+  if (overlay && !overlay.classList.contains('hidden')) return;
+  const info = evaluateHolidayStatus();
+  if (currentUser.role === 'admin' && info.isResumeWindow) {
+    maybeAutoDispatchResumePush();
+  }
+  if (!holidayFlowHandledThisOpen && (info.isHolidayActive || info.isResumeDay)) {
+    runAppOpenHolidayFlow();
+  }
+}
+
+function buildAdminHolidayControlCardHtml() {
+  const info = evaluateHolidayStatus();
+  const stats = getHolidayWaSentStats(info.notice);
+  const statusSummary = info.isHolidayActive
+    ? `Active until ${escapeHtml(info.endDateLong)} &middot; Resumes ${escapeHtml(info.resumeDateLong)} &middot; ${escapeHtml(info.countdownLabel)}`
+    : info.isResumeDay
+      ? `Classes Resume Today (${escapeHtml(info.resumeDateLong)}) &middot; WhatsApp Queue Ready`
+      : info.notice.enabled
+        ? `Scheduled through ${escapeHtml(info.endDateShort)} &middot; Resume ${escapeHtml(info.resumeDateShort)}`
+        : 'Holiday Pop-Up Paused &middot; Tap Edit to schedule next break';
+
+  return `
+    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+        <div>
+          <h3 class="text-sm font-bold text-[#0F172A]">Holiday Pop-Up &amp; Class Resume Alerts</h3>
+          <p class="text-xs text-slate-600 mt-0.5 tabular-nums">
+            ${statusSummary}
+            ${stats.totalWithPhone > 0 ? ` &middot; WhatsApp Queue: <span class="font-semibold text-slate-800">${stats.sentCount}/${stats.totalWithPhone} Sent</span>` : ''}
+          </p>
+        </div>
+        ${info.isResumeWindow ? `<div class="text-xs font-semibold text-emerald-700 whitespace-nowrap shrink-0">Resume Window Active</div>` : ''}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openHolidayBannerPopup({ preview: true })" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#4A1424] hover:bg-[#360D19] text-[#F5DC9B] text-xs font-semibold transition whitespace-nowrap">
+          Preview Pop-Up
+        </button>
+        <button type="button" onclick="openHolidaySettingsModal()" class="min-h-[40px] px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-[#0F172A] text-xs font-semibold transition whitespace-nowrap">
+          Edit Dates &amp; Message
+        </button>
+        <button type="button" onclick="openHolidayWhatsAppQueueModal()" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition whitespace-nowrap">
+          WhatsApp Resume Queue${stats.pendingCount > 0 ? ` (${stats.pendingCount})` : ''}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function buildStudentHolidayNoticeStripHtml(stu) {
+  const info = evaluateHolidayStatus();
+  if (!info.notice.enabled) return '';
+
+  if (info.isResumeWindow) {
+    const label = info.isResumeEve ? 'Classes Resume Tomorrow' : 'Classes Resume Today';
+    return `
+      <div class="max-w-xl mx-auto mb-4 rounded-xl border border-[#C8A45D] bg-[#FBF7EE] p-3.5 flex items-center justify-between gap-3">
+        <div class="text-xs space-y-0.5">
+          <div class="tsm-holiday-serif text-sm font-bold text-[#4A1424]">${escapeHtml(label)} &mdash; ${escapeHtml(info.resumeDateLong)}</div>
+          <div class="text-[#3F3228]">Regular batch timing (${escapeHtml(stu && stu.batch ? stu.batch : 'Standard')}) &middot; See you back in class!</div>
+        </div>
+        <button type="button" onclick="openClassResumeStudentPopup()" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#4A1424] hover:bg-[#360D19] text-[#F5DC9B] text-xs font-semibold shrink-0 whitespace-nowrap">
+          View Notice
+        </button>
+      </div>
+    `;
+  }
+
+  if (info.isHolidayActive) {
+    return `
+      <div class="max-w-xl mx-auto mb-4 rounded-xl border border-[#C8A45D] bg-[#FBF7EE] p-3.5">
+        <div class="text-xs space-y-0.5">
+          <div class="tsm-holiday-serif text-sm font-bold text-[#4A1424]">${escapeHtml(info.notice.title || 'Academy Holidays Active')}</div>
+          <div class="text-[#3F3228] tabular-nums">Holidays until ${escapeHtml(info.endDateShort)} &middot; Resumes ${escapeHtml(info.resumeDateShort)} &middot; ${escapeHtml(info.countdownLabel)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  return '';
+}
+
+function readHolidaySettingsFormDraft() {
+  const form = document.getElementById('holidaySettingsForm');
+  const cur = getActiveHolidayNotice();
+  if (!form) return cur;
+  const fd = new FormData(form);
+  return normalizeHolidayNotice({
+    ...cur,
+    enabled: Boolean(form.querySelector('#hnEnabledInput')?.checked),
+    autoSyncCalendar: Boolean(form.querySelector('#hnAutoSyncInput')?.checked),
+    startDate: String(fd.get('startDate') || '').trim(),
+    endDate: String(fd.get('endDate') || cur.endDate).trim(),
+    resumeDate: String(fd.get('resumeDate') || cur.resumeDate).trim(),
+    title: String(fd.get('title') || cur.title).trim(),
+    message: String(fd.get('message') || cur.message).trim(),
+    waTemplate: String(fd.get('waTemplate') || cur.waTemplate).trim(),
+    waGroupTemplate: String(fd.get('waGroupTemplate') || cur.waGroupTemplate).trim()
+  });
+}
+
+function handleHolidayEndDateChange(val) {
+  const resumeInp = document.getElementById('hnResumeDateInput');
+  if (val && resumeInp) {
+    resumeInp.value = addDaysToIsoDate(val, 1);
+  }
+}
+
+function previewHolidaySettingsDraft() {
+  const draft = readHolidaySettingsFormDraft();
+  openHolidayBannerPopup({ preview: true, overrideNotice: draft });
+}
+
+function openHolidaySettingsModal() {
+  const n = getActiveHolidayNotice();
+  showModal(`
+    <form id="holidaySettingsForm" onsubmit="saveHolidaySettingsForm(event)" class="space-y-4 text-xs">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-[#0F172A]">Holiday Pop-Up &amp; Resume Settings</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Configure active holiday dates, Riyaz message, and WhatsApp resume templates.</p>
+        </div>
+        <button type="button" onclick="closeModal()" class="min-h-[36px] px-3 text-xs font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50">Close</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <label class="flex items-center gap-2.5 cursor-pointer font-semibold text-slate-800">
+          <input id="hnEnabledInput" type="checkbox" ${n.enabled ? 'checked' : ''} class="w-4 h-4 accent-[#4A1424] rounded" />
+          <span>Holiday Pop-Up Active</span>
+        </label>
+        <label class="flex items-center gap-2.5 cursor-pointer font-semibold text-slate-800">
+          <input id="hnAutoSyncInput" type="checkbox" ${n.autoSyncCalendar ? 'checked' : ''} class="w-4 h-4 accent-[#4A1424] rounded" />
+          <span>Auto-mark dates as Holiday (H) in Calendar</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Holiday Starts</label>
+          <input type="date" name="startDate" value="${escapeHtml(n.startDate)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg tabular-nums" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Holidays Until (Inclusive)</label>
+          <input type="date" name="endDate" value="${escapeHtml(n.endDate)}" onchange="handleHolidayEndDateChange(this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-lg tabular-nums" required />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Classes Resume On</label>
+          <input id="hnResumeDateInput" type="date" name="resumeDate" value="${escapeHtml(n.resumeDate)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg tabular-nums" required />
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">Pop-Up Headline</label>
+        <input type="text" name="title" value="${escapeHtml(n.title)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg" required />
+      </div>
+
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">Riyaz / Holiday Note</label>
+        <textarea name="message" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg" required>${escapeHtml(n.message)}</textarea>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">Individual WhatsApp Resume Message</label>
+        <textarea name="waTemplate" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg" required>${escapeHtml(n.waTemplate)}</textarea>
+        <p class="text-[11px] text-slate-500 mt-1">Placeholders: {name}, {rollNo}, {batch}, {resumeDate}</p>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">WhatsApp Group &amp; In-App Resume Message</label>
+        <textarea name="waGroupTemplate" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg" required>${escapeHtml(n.waGroupTemplate)}</textarea>
+        <p class="text-[11px] text-slate-500 mt-1">Placeholder: {resumeDate}</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="previewHolidaySettingsDraft()" class="min-h-[42px] px-4 py-2 rounded-lg bg-[#4A1424] hover:bg-[#360D19] text-[#F5DC9B] font-semibold transition whitespace-nowrap">
+          Preview Pop-Up
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal()" class="min-h-[42px] px-4 py-2 border border-slate-300 rounded-lg font-semibold hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="min-h-[42px] px-5 py-2 bg-[#0F172A] hover:bg-slate-800 text-white rounded-lg font-semibold">Save &amp; Sync</button>
+        </div>
+      </div>
+    </form>
+  `);
+}
+
+function saveHolidaySettingsForm(e) {
+  e.preventDefault();
+  const draft = readHolidaySettingsFormDraft();
+  appState.holidayNotice = draft;
+  saveState();
+  closeModal();
+  renderCurrentTab();
+  showToast(draft.enabled
+    ? `Holiday Notice saved (Until ${formatShortHolidayDate(draft.endDate)}, Resumes ${formatShortHolidayDate(draft.resumeDate)})`
+    : 'Holiday Pop-Up paused');
+}
+
+function sendHolidayResumeInAppPushNow() {
+  const info = evaluateHolidayStatus();
+  const body = buildHolidayWaGroupMessage(info.notice);
+  info.notice.resumePushSentFor = info.notice.resumeDate;
+  appState.holidayNotice = info.notice;
+  dispatchPushAlert('ALL', "Classes Resume — TIKARIYA'S SCHOOL OF MUSIC", body);
+  showToast(`In-App & Push Class Resume notice sent to all students`);
+  openHolidayWhatsAppQueueModal();
+}
+
+function copyHolidayGroupWaMessage() {
+  const text = buildHolidayWaGroupMessage();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('WhatsApp Group resume message copied'))
+      .catch(() => fallbackCopyText(text));
+  } else {
+    fallbackCopyText(text);
+  }
+}
+
+function fallbackCopyText(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast('WhatsApp Group resume message copied');
+  } catch (e) {
+    showToast('Unable to copy automatically — please copy from preview');
+  }
+}
+
+function openHolidayGroupInWhatsApp() {
+  const text = buildHolidayWaGroupMessage();
+  launchSafeWhatsAppUrl('', text);
+}
+
+function sendHolidayWaToStudent(stuId) {
+  const stu = appState.students.find(x => x.id === stuId);
+  if (!stu) return;
+  const notice = getActiveHolidayNotice();
+  const msg = buildHolidayWaMessageForStudent(stu, notice);
+  const phone = String(stu.phone || stu.parentPhone || '').replace(/\D+/g, '').slice(-10);
+  const { bucket } = getHolidayWaSentBucket(notice);
+  bucket[stu.id] = Date.now();
+  appState.holidayNotice = notice;
+  saveState();
+  launchSafeWhatsAppUrl(phone, msg);
+  openHolidayWhatsAppQueueModal();
+}
+
+function sendNextPendingHolidayWa() {
+  const list = getFilteredHolidayWaStudents().filter(item => !item.sentTs && item.phone10.length === 10);
+  if (!list.length) {
+    showToast('All filtered students with phone numbers have been messaged');
+    return;
+  }
+  sendHolidayWaToStudent(list[0].student.id);
+}
+
+function resetHolidayWaSentMarks() {
+  const notice = getActiveHolidayNotice();
+  const key = notice.resumeDate || 'default';
+  notice.waSentMap[key] = {};
+  appState.holidayNotice = notice;
+  saveState();
+  showToast('Cleared sent checkmarks for this resume cycle');
+  openHolidayWhatsAppQueueModal();
+}
+
+function saveInlineHolidayWaTemplates(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const notice = getActiveHolidayNotice();
+  notice.waTemplate = String(fd.get('waTemplate') || notice.waTemplate).trim();
+  notice.waGroupTemplate = String(fd.get('waGroupTemplate') || notice.waGroupTemplate).trim();
+  appState.holidayNotice = notice;
+  saveState();
+  showToast('WhatsApp resume templates updated');
+  openHolidayWhatsAppQueueModal();
+}
+
+function getFilteredHolidayWaStudents() {
+  const notice = getActiveHolidayNotice();
+  const stats = getHolidayWaSentStats(notice);
+  const q = String(holidayWaQueueSearch || '').trim().toLowerCase();
+  return (appState.students || [])
+    .map(s => {
+      const phone10 = String(s.phone || s.parentPhone || '').replace(/\D+/g, '').slice(-10);
+      const sentTs = stats.bucket[s.id] || 0;
+      return { student: s, phone10, sentTs };
+    })
+    .filter(item => {
+      if (holidayWaQueueBatchFilter !== 'ALL' && item.student.batch !== holidayWaQueueBatchFilter) return false;
+      if (holidayWaQueueStatusFilter === 'PENDING' && item.sentTs) return false;
+      if (holidayWaQueueStatusFilter === 'SENT' && !item.sentTs) return false;
+      if (q) {
+        const hay = `${item.student.name || ''} ${item.student.rollNo || ''} ${item.student.batch || ''} ${item.phone10}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+}
+
+function buildHolidayWaQueueRowsHtml(filtered) {
+  if (!filtered.length) {
+    return `<div class="p-6 text-center text-slate-500">No students match this filter.</div>`;
+  }
+  return filtered.map(({ student: s, phone10, sentTs }) => {
+    const safeId = escapeHtml(s.id);
+    const sentTimeStr = sentTs ? new Date(sentTs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    return `
+      <div class="px-3.5 py-2.5 min-h-[56px] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="font-semibold text-[#0F172A] truncate">${escapeHtml(s.name)} <span class="font-mono text-[11px] text-slate-500">${escapeHtml(s.rollNo)}</span></div>
+          <div class="text-[11px] text-slate-500 truncate tabular-nums">
+            ${escapeHtml(s.batch || 'No Batch')} &middot; ${phone10.length === 10 ? `+91 ${escapeHtml(phone10)}` : 'No phone saved'}
+            ${sentTs ? ` &middot; <span class="text-emerald-700 font-semibold">Sent ${escapeHtml(sentTimeStr)}</span>` : ''}
+          </div>
+        </div>
+        <button type="button" onclick="sendHolidayWaToStudent('${safeId}')" class="min-h-[38px] px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition ${sentTs ? 'border border-slate-300 text-slate-700 hover:bg-slate-50' : 'bg-emerald-700 hover:bg-emerald-800 text-white'}">
+          ${sentTs ? 'Resend' : 'Send WhatsApp'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateHolidayWaQueueListDom() {
+  const listEl = document.getElementById('holidayWaQueueListScroll');
+  if (!listEl) return;
+  const filtered = getFilteredHolidayWaStudents();
+  const pendingFiltered = filtered.filter(x => !x.sentTs && x.phone10.length === 10);
+  listEl.innerHTML = buildHolidayWaQueueRowsHtml(filtered);
+  const nextBtn = document.getElementById('holidayWaNextPendingBtn');
+  if (nextBtn) {
+    nextBtn.disabled = pendingFiltered.length === 0;
+    nextBtn.textContent = `Send Next Pending (${pendingFiltered.length})`;
+    nextBtn.className = `min-h-[40px] px-3.5 py-2 rounded-lg ${pendingFiltered.length === 0 ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} font-semibold whitespace-nowrap`;
+  }
+}
+
+function openHolidayWhatsAppQueueModal(options = {}) {
+  const info = evaluateHolidayStatus();
+  const stats = getHolidayWaSentStats(info.notice);
+  const filtered = getFilteredHolidayWaStudents();
+  const pendingFiltered = filtered.filter(x => !x.sentTs && x.phone10.length === 10);
+  const groupMsg = buildHolidayWaGroupMessage(info.notice);
+  const pushAlreadySent = info.notice.resumePushSentFor === info.notice.resumeDate;
+
+  const listScrollBefore = document.getElementById('holidayWaQueueListScroll')?.scrollTop || 0;
+
+  showModal(`
+    <div class="space-y-4 text-xs">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-[#0F172A]">Class Resume WhatsApp Dispatch</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+            Resume Date: <span class="font-semibold text-slate-800">${escapeHtml(info.resumeDateLong)}</span>
+            &middot; Progress: <span class="font-semibold text-emerald-700">${stats.sentCount}/${stats.totalWithPhone} Sent</span>
+            ${options && options.autoTriggered ? ' &middot; Auto-Prompted' : ''}
+          </p>
+        </div>
+        <button type="button" onclick="closeModal()" class="min-h-[36px] px-3 text-xs font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50">Close</button>
+      </div>
+
+      <!-- AUTO IN-APP & PUSH BROADCAST BAR -->
+      <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div>
+          <div class="font-bold text-[#0F172A]">In-App &amp; Push Notification to All Students</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">
+            ${pushAlreadySent
+              ? `Dispatched for ${escapeHtml(info.resumeDateShort)} &middot; Students also see an in-app resume banner.`
+              : `Ready to notify all student portals and push-enabled devices for ${escapeHtml(info.resumeDateShort)}.`}
+          </div>
+        </div>
+        <button type="button" onclick="sendHolidayResumeInAppPushNow()" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-semibold whitespace-nowrap shrink-0">
+          ${pushAlreadySent ? 'Resend In-App & Push' : 'Send In-App & Push Now'}
+        </button>
+      </div>
+
+      <!-- WHATSAPP GROUP BROADCAST -->
+      <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-bold text-[#0F172A]">WhatsApp Group Broadcast Message</div>
+          <span class="text-[11px] text-slate-500">1-Tap Copy or Share</span>
+        </div>
+        <div class="p-2.5 bg-white border border-emerald-200/80 rounded-lg text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(groupMsg)}</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="copyHolidayGroupWaMessage()" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-[#0F172A] font-semibold whitespace-nowrap">
+            Copy Group Message
+          </button>
+          <button type="button" onclick="openHolidayGroupInWhatsApp()" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold whitespace-nowrap">
+            Open in WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE TEMPLATE EDITOR -->
+      <details class="border border-slate-200 rounded-xl bg-white">
+        <summary class="px-3.5 py-2.5 font-semibold text-slate-700 cursor-pointer select-none hover:text-[#0F172A]">
+          Edit WhatsApp Message Templates
+        </summary>
+        <form onsubmit="saveInlineHolidayWaTemplates(event)" class="p-3.5 pt-1 space-y-2.5 border-t border-slate-100">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Individual Student Template ({name}, {rollNo}, {batch}, {resumeDate})</label>
+            <textarea name="waTemplate" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg" required>${escapeHtml(info.notice.waTemplate)}</textarea>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Group Broadcast Template ({resumeDate})</label>
+            <textarea name="waGroupTemplate" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg" required>${escapeHtml(info.notice.waGroupTemplate)}</textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="min-h-[38px] px-4 py-1.5 rounded-lg bg-[#0F172A] text-white font-semibold">Save Templates</button>
+          </div>
+        </form>
+      </details>
+
+      <!-- INDIVIDUAL 1-CLICK STUDENT QUEUE -->
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-[#0F172A]">1-Click Individual WhatsApp Queue</div>
+          <div class="flex items-center gap-2">
+            <button id="holidayWaNextPendingBtn" type="button" onclick="sendNextPendingHolidayWa()" ${pendingFiltered.length === 0 ? 'disabled' : ''} class="min-h-[40px] px-3.5 py-2 rounded-lg ${pendingFiltered.length === 0 ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} font-semibold whitespace-nowrap">
+              Send Next Pending (${pendingFiltered.length})
+            </button>
+            ${stats.sentCount > 0 ? `<button type="button" onclick="resetHolidayWaSentMarks()" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline underline-offset-2 whitespace-nowrap">Reset Sent</button>` : ''}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <select onchange="holidayWaQueueBatchFilter=this.value; updateHolidayWaQueueListDom();" class="sm:col-span-4 px-2.5 py-2 border border-slate-300 rounded-lg bg-white font-medium">
+            <option value="ALL" ${holidayWaQueueBatchFilter==='ALL'?'selected':''}>All Batches</option>
+            ${(appState.batches || []).map(b => `<option value="${escapeHtml(b)}" ${holidayWaQueueBatchFilter===b?'selected':''}>${escapeHtml(b)}</option>`).join('')}
+          </select>
+          <select onchange="holidayWaQueueStatusFilter=this.value; updateHolidayWaQueueListDom();" class="sm:col-span-3 px-2.5 py-2 border border-slate-300 rounded-lg bg-white font-medium">
+            <option value="ALL" ${holidayWaQueueStatusFilter==='ALL'?'selected':''}>All (${stats.totalStudents})</option>
+            <option value="PENDING" ${holidayWaQueueStatusFilter==='PENDING'?'selected':''}>Pending (${stats.pendingCount})</option>
+            <option value="SENT" ${holidayWaQueueStatusFilter==='SENT'?'selected':''}>Sent (${stats.sentCount})</option>
+          </select>
+          <input type="text" value="${escapeHtml(holidayWaQueueSearch)}" oninput="holidayWaQueueSearch=this.value; updateHolidayWaQueueListDom();" placeholder="Search student or roll..." class="sm:col-span-5 px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+
+        <div id="holidayWaQueueListScroll" class="max-h-64 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-white">
+          ${buildHolidayWaQueueRowsHtml(filtered)}
+        </div>
+      </div>
+    </div>
+  `);
+
+  if (listScrollBefore > 0) {
+    requestAnimationFrame(() => {
+      const box = document.getElementById('holidayWaQueueListScroll');
+      if (box) box.scrollTop = listScrollBefore;
+    });
+  }
 }
 
 // ==========================================
