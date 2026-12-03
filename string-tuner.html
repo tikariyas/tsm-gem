@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1A120E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="String Tuner" />
+  <title>String Tuner (Guitar &amp; Violin) — TIKARIYA'S SCHOOL OF MUSIC</title>
+  <meta name="description" content="Vintage Analog VU Meter Guitar and Violin Tuner with interactive string sound synthesis and in-tune chime for Tikariya's School of Music." />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --walnut-deep: #150F0C;
+      --walnut-mid: #231914;
+      --walnut-surface: #2C2019;
+      --brass-bright: #DFC07A;
+      --brass-mid: #B69150;
+      --brass-dark: #75592B;
+      --cream-lit: #FFFDF4;
+      --cream-warm: #EFE0BC;
+      --ink-warm: #F5EBD6;
+      --muted-warm: #B8A58C;
+      --tune-emerald: #22C55E;
+      --tune-amber: #F59E0B;
+      --tune-crimson: #EF4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--walnut-deep);
+      background-image:
+        repeating-linear-gradient(
+          92deg,
+          rgba(255, 224, 178, 0.015) 0px,
+          rgba(255, 224, 178, 0.015) 2px,
+          rgba(0, 0, 0, 0.14) 2px,
+          rgba(0, 0, 0, 0.14) 7px
+        ),
+        radial-gradient(ellipse at 50% 0%, #2D1F17 0%, #150F0C 72%);
+      color: var(--ink-warm);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Brushed Brass & Walnut Hardware Console */
+    .console-chassis {
+      background: linear-gradient(180deg, #2B1F18 0%, #1D1410 100%);
+      border: 1.5px solid #594429;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 232, 185, 0.14);
+    }
+
+    .brass-bezel {
+      background: linear-gradient(145deg, #D5B36F 0%, #A98442 35%, #84622B 68%, #C4A05B 100%);
+      border: 1.5px solid #5A411A;
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.52),
+        inset 0 1px 1px rgba(255, 249, 225, 0.65),
+        inset 0 -2px 4px rgba(48, 32, 10, 0.55);
+    }
+
+    .vu-glass-recess {
+      background: radial-gradient(ellipse at 50% 82%, #FFFDF5 0%, #F4E6C5 58%, #DFC896 100%);
+      border: 2.5px solid #3C2B16;
+      box-shadow:
+        inset 0 6px 18px rgba(56, 36, 12, 0.34),
+        inset 0 -4px 12px rgba(255, 194, 92, 0.25);
+    }
+
+    .brass-screw {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #FFF4D2, #8B6A30);
+      border: 1px solid #4A3514;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .brass-screw::after {
+      content: '';
+      position: absolute;
+      left: 1.5px;
+      right: 1.5px;
+      top: 50%;
+      height: 1.5px;
+      background: rgba(45, 28, 8, 0.72);
+      transform: translateY(-50%) rotate(-28deg);
+    }
+
+    /* Illuminated Jewel Pilot Lamps */
+    .pilot-lamp {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 1.5px solid #4B381B;
+      background: radial-gradient(circle at 35% 32%, #524234, #1E1712);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+      transition: all 140ms ease;
+    }
+    .pilot-lamp.lit-green {
+      background: radial-gradient(circle at 35% 32%, #BBF7D0 0%, #22C55E 52%, #14532D 100%);
+      border-color: #166534;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+    }
+    .pilot-lamp.lit-amber {
+      background: radial-gradient(circle at 35% 32%, #FDE68A 0%, #F59E0B 55%, #78350F 100%);
+      border-color: #92400E;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+    }
+    .pilot-lamp.lit-red {
+      background: radial-gradient(circle at 35% 32%, #FECACA 0%, #EF4444 55%, #7F1D1D 100%);
+      border-color: #991B1B;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+    }
+
+    .digital-readout-strip {
+      background: linear-gradient(180deg, #0D0A08 0%, #17110D 100%);
+      border: 1px solid #4B3925;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .hardware-switch-track {
+      background: #110C09;
+      border: 1px solid #594429;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
+    }
+
+    .hardware-btn {
+      background: linear-gradient(180deg, #3A2B21 0%, #251B15 100%);
+      border: 1px solid #6B5233;
+      color: var(--ink-warm);
+      transition: transform 120ms ease, filter 120ms ease, border-color 120ms ease;
+    }
+    .hardware-btn:hover { border-color: var(--brass-bright); }
+    .hardware-btn:active { transform: translateY(1px); }
+
+    .hardware-btn-brass {
+      background: linear-gradient(180deg, #DFC07A 0%, #B38B42 100%);
+      border: 1px solid #725420;
+      color: #1B120B;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 252, 235, 0.75);
+    }
+    .hardware-btn-brass:hover { filter: brightness(1.06); }
+    .hardware-btn-brass:active { transform: translateY(1px); }
+
+    /* Custom Brass Range Slider */
+    .brass-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #120D0A;
+      border: 1px solid #4D3B26;
+      outline: none;
+    }
+    .brass-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #FFF2C6, #B69150);
+      border: 2px solid #2A1D12;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+    .brass-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #FFF2C6, #B69150);
+      border: 2px solid #2A1D12;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+
+    .string-hit-lane {
+      cursor: pointer;
+      transition: opacity 120ms ease;
+    }
+    .string-hit-lane:hover .string-hover-halo { opacity: 0.45; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ACCESS BLOCKED VIEW (ONLY IF UNAUTHORIZED OR NOT SIGNED IN) -->
+  <div id="accessBlockedView" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="console-chassis max-w-md w-full rounded-2xl p-6 sm:p-8 text-center space-y-4">
+      <div class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#DFC07A]">TIKARIYA'S SCHOOL OF MUSIC</div>
+      <h1 class="text-xl font-bold text-[#FFFDF4]">Sign In Required</h1>
+      <p id="accessBlockedDesc" class="text-xs text-[#B8A58C] leading-relaxed">
+        Please sign in through the Academy Portal to open the Guitar &amp; Violin String Tuner.
+      </p>
+      <a href="./index.html" class="hardware-btn-brass inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap">
+        Return to Portal
+      </a>
+    </div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header id="tunerHeader" class="border-b border-[#4A3722] bg-[#16100C]/95 backdrop-blur-sm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 min-h-[54px] py-2 flex items-center justify-between gap-3">
+      <a href="./index.html" class="font-extrabold text-[13px] sm:text-base uppercase tracking-tight text-[#F5EBD6] whitespace-nowrap shrink-0">
+        TIKARIYA'S SCHOOL OF <span class="text-[#EF4444]">M</span>USIC
+      </a>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="headerCourseTag" class="hidden sm:inline-block text-[11px] font-semibold text-[#DFC07A] tracking-wide whitespace-nowrap"></span>
+        <a href="./index.html" class="hardware-btn min-h-[38px] px-3.5 inline-flex items-center justify-center rounded-lg text-xs font-semibold whitespace-nowrap">
+          Back
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN HARDWARE CONSOLE -->
+  <main id="tunerMain" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4">
+
+    <!-- ERROR BANNER -->
+    <div id="micErrorBanner" class="hidden p-3.5 rounded-xl bg-red-950/80 border border-red-700 text-red-100 text-xs flex items-start justify-between gap-3">
+      <div id="micErrorText" class="leading-relaxed"></div>
+      <button type="button" onclick="hideMicError()" class="px-2.5 py-1 rounded-md border border-red-500/60 bg-red-900/60 text-white font-semibold shrink-0">Dismiss</button>
+    </div>
+
+    <!-- TOP HARDWARE TOOLBAR -->
+    <section class="console-chassis rounded-2xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-[#FFFDF4]">Vintage String Tuner</h1>
+          <div id="toolbarSubline" class="text-[11px] text-[#B8A58C] font-mono-num">A4 = 440.0 Hz · Ready</div>
+        </div>
+
+        <!-- Guitar / Violin Switcher (Shown for Admin or Dual-Course Students) -->
+        <div id="instrumentSwitchWrap" class="hardware-switch-track hidden flex items-center gap-1 p-1 rounded-xl" role="tablist" aria-label="Instrument">
+          <button type="button" data-inst="guitar" onclick="setInstrument('guitar')" class="inst-tab-btn min-h-[36px] px-3.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            Guitar (6-String)
+          </button>
+          <button type="button" data-inst="violin" onclick="setInstrument('violin')" class="inst-tab-btn min-h-[36px] px-3.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            Violin (4-String)
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
+        <!-- In-Tune Beep Switch -->
+        <button type="button" id="btnToggleBeep" onclick="toggleBeepEnabled()" class="hardware-btn min-h-[40px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap">
+          <span id="beepLampDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22C55E]"></span>
+          <span id="beepToggleText">In-Tune Beep: ON</span>
+        </button>
+
+        <!-- Start / Stop Microphone -->
+        <button type="button" id="btnToggleMic" onclick="toggleMic()" class="hardware-btn-brass min-h-[42px] px-5 rounded-xl text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
+          <svg id="micBtnIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+          <span id="micBtnLabel">Start Mic</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- MAIN 2-COLUMN SPLIT: GIANT VINTAGE VU METER (LEFT) + INTERACTIVE STRINGS & HEADSTOCK (RIGHT) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+      <!-- LEFT COLUMN (7/12): GIANT VINTAGE ANALOG VU METER & TELEMETRY CONSOLE -->
+      <div class="lg:col-span-7 console-chassis rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+
+        <!-- BRUSHED BRASS VU METER BEZEL -->
+        <div class="brass-bezel rounded-2xl p-3 sm:p-4 relative">
+          <div class="flex items-center justify-between mb-2">
+            <span class="brass-screw" aria-hidden="true"></span>
+            <div class="text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#2D1F0D]">PRECISION CENT METER</div>
+            <span class="brass-screw" aria-hidden="true"></span>
+          </div>
+
+          <div class="vu-glass-recess rounded-xl overflow-hidden relative">
+            <canvas id="vuMeterCanvas" class="w-full h-[230px] sm:h-[280px] block"></canvas>
+
+            <!-- HARDWARE PILOT LAMPS INSIDE BOTTOM CORNERS OF DIAL -->
+            <div class="absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between pointer-events-none">
+              <div class="flex items-center gap-1.5">
+                <span id="lampFlat" class="pilot-lamp"></span>
+                <span class="text-[9px] font-extrabold tracking-widest uppercase text-[#5E472A]">FLAT</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="lampInTune" class="pilot-lamp"></span>
+                <span class="text-[10px] font-extrabold tracking-widest uppercase text-[#2F2111]">IN TUNE</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[9px] font-extrabold tracking-widest uppercase text-[#5E472A]">SHARP</span>
+                <span id="lampSharp" class="pilot-lamp"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between mt-2">
+            <span class="brass-screw" aria-hidden="true"></span>
+            <div id="vuCalibrationPlate" class="text-[10px] font-bold tracking-[0.18em] uppercase text-[#2D1F0D] font-mono-num">A4 = 440.0 HZ · TOL ±4¢</div>
+            <span class="brass-screw" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <!-- DIGITAL TELEMETRY STRIP -->
+        <div class="digital-readout-strip rounded-xl p-3.5 sm:p-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-center">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#9A846B]">Target String</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="readoutNoteName" class="font-mono-num text-2xl sm:text-3xl font-extrabold text-[#FFFDF4]">—</span>
+                <span id="readoutStringSub" class="text-[11px] font-semibold text-[#DFC07A] truncate">Auto Detect</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#9A846B]">Frequency</div>
+              <div class="font-mono-num text-lg sm:text-xl font-bold text-[#F5C469] mt-0.5"><span id="readoutHz">0.0</span> <span class="text-[11px] font-normal text-[#9A846B]">Hz</span></div>
+              <div class="font-mono-num text-[10px] text-[#8A755E]">Ref: <span id="readoutTargetHz">—</span></div>
+            </div>
+
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#9A846B]">Deviation</div>
+              <div id="readoutCents" class="font-mono-num text-lg sm:text-xl font-bold text-[#F5EBD6] mt-0.5">— ¢</div>
+              <div id="readoutActionHint" class="text-[11px] font-bold text-[#B8A58C] truncate">Pluck or tap a string</div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#9A846B] mb-1">
+                <span>Signal</span>
+                <span id="readoutModeTag" class="text-[#DFC07A]">AUTO</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#241A13] border border-[#4D3B26] overflow-hidden">
+                <div id="signalMeterBar" class="h-full w-0 bg-gradient-to-r from-[#B69150] via-[#F5C469] to-[#22C55E] transition-[width] duration-75"></div>
+              </div>
+              <button type="button" id="btnUnlockAuto" onclick="unlockAutoDetect()" class="hidden mt-1.5 text-[11px] font-bold text-[#DFC07A] hover:underline whitespace-nowrap">
+                Switch Back to Auto
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STRING TUNING CHECKLIST + TUNING PRESET & CALIBRATION CONTROLS -->
+        <div class="space-y-3 pt-1">
+          <!-- Session Tuned Checkmarks -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#B8A58C]">Strings Tuned</div>
+            <div id="tunedChecklistRow" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+
+          <!-- Preset, Sensitivity, Sustain & A4 Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs pt-1 border-t border-[#3E2E20]">
+            <div class="sm:col-span-5">
+              <label for="tuningPresetSelect" class="block text-[10px] font-bold uppercase tracking-wider text-[#B8A58C] mb-1">Tuning Preset</label>
+              <select id="tuningPresetSelect" onchange="setTuningPreset(this.value)" class="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[#140E0B] border border-[#594429] text-[#FFFDF4] font-semibold focus:outline-none focus:border-[#DFC07A]"></select>
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="toleranceSelect" class="block text-[10px] font-bold uppercase tracking-wider text-[#B8A58C] mb-1">In-Tune Zone</label>
+              <select id="toleranceSelect" onchange="setToleranceCents(this.value)" class="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[#140E0B] border border-[#594429] text-[#FFFDF4] font-semibold focus:outline-none focus:border-[#DFC07A]">
+                <option value="2">Strict (±2¢)</option>
+                <option value="4" selected>Standard (±4¢)</option>
+                <option value="7">Relaxed (±7¢)</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-4">
+              <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#B8A58C] mb-1">
+                <span>A4 Pitch Ref</span>
+                <span id="a4Label" class="font-mono-num text-[#DFC07A]">440.0 Hz</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="stepA4Hz(-1)" class="hardware-btn min-h-[38px] px-2.5 rounded-lg font-bold">−</button>
+                <input id="a4Slider" type="range" min="430" max="450" step="0.5" value="440" oninput="setA4Hz(this.value)" class="brass-range flex-1" />
+                <button type="button" onclick="stepA4Hz(1)" class="hardware-btn min-h-[38px] px-2.5 rounded-lg font-bold">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (5/12): INTERACTIVE INSTRUMENT STRINGS & HEADSTOCK PICTURE -->
+      <div class="lg:col-span-5 console-chassis rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="diagramHeading" class="text-sm font-extrabold text-[#FFFDF4]">Guitar Strings &amp; Pegs</h2>
+            <p class="text-[11px] text-[#B8A58C]">Touch any string to hear its authentic tone &amp; lock target</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnSustainToggle" onclick="toggleSustainRef()" class="hardware-btn min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold whitespace-nowrap">
+              Hold Sound: OFF
+            </button>
+            <button type="button" id="btnStopSound" onclick="stopAllReferenceAudio()" class="hidden hardware-btn min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold text-amber-300 whitespace-nowrap">
+              Silence
+            </button>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SVG HEADSTOCK & STRINGS STAGE -->
+        <div class="rounded-xl bg-[#110C09] border border-[#4D3B26] p-2 sm:p-3 flex-1 flex items-center justify-center relative min-h-[350px] sm:min-h-[410px]">
+          <svg id="instrumentSvg" viewBox="0 0 360 440" class="w-full max-w-[350px] h-auto select-none" role="img" aria-label="Interactive strings diagram"></svg>
+        </div>
+
+        <!-- TACTILE STRING TOUCH BUTTONS (ACCESSIBLE MOBILE TARGETS) -->
+        <div id="stringPadGrid" class="grid gap-1.5"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. INSTRUMENT TUNINGS, COURSE ACCESS GATE & PREFERENCES
+    // =========================================================================
+    const TUNINGS = {
+      guitar: [
+        {
+          id: 'g_standard',
+          name: 'Standard (E A D G B e)',
+          strings: [
+            { num: 6, label: 'E2', name: 'E', sargam: '', midi: 40, gauge: 3.4, side: 'L', pegIdx: 0 },
+            { num: 5, label: 'A2', name: 'A', sargam: '', midi: 45, gauge: 2.9, side: 'L', pegIdx: 1 },
+            { num: 4, label: 'D3', name: 'D', sargam: '', midi: 50, gauge: 2.4, side: 'L', pegIdx: 2 },
+            { num: 3, label: 'G3', name: 'G', sargam: '', midi: 55, gauge: 1.9, side: 'R', pegIdx: 2 },
+            { num: 2, label: 'B3', name: 'B', sargam: '', midi: 59, gauge: 1.5, side: 'R', pegIdx: 1 },
+            { num: 1, label: 'E4', name: 'e', sargam: '', midi: 64, gauge: 1.15, side: 'R', pegIdx: 0 }
+          ]
+        },
+        {
+          id: 'g_drop_d',
+          name: 'Drop D (D A D G B e)',
+          strings: [
+            { num: 6, label: 'D2', name: 'D', midi: 38, gauge: 3.5, side: 'L', pegIdx: 0 },
+            { num: 5, label: 'A2', name: 'A', midi: 45, gauge: 2.9, side: 'L', pegIdx: 1 },
+            { num: 4, label: 'D3', name: 'D', midi: 50, gauge: 2.4, side: 'L', pegIdx: 2 },
+            { num: 3, label: 'G3', name: 'G', midi: 55, gauge: 1.9, side: 'R', pegIdx: 2 },
+            { num: 2, label: 'B3', name: 'B', midi: 59, gauge: 1.5, side: 'R', pegIdx: 1 },
+            { num: 1, label: 'E4', name: 'e', midi: 64, gauge: 1.15, side: 'R', pegIdx: 0 }
+          ]
+        },
+        {
+          id: 'g_half_down',
+          name: 'Half-Step Down (Eb Ab Db Gb Bb eb)',
+          strings: [
+            { num: 6, label: 'Eb2', name: 'Eb', midi: 39, gauge: 3.4, side: 'L', pegIdx: 0 },
+            { num: 5, label: 'Ab2', name: 'Ab', midi: 44, gauge: 2.9, side: 'L', pegIdx: 1 },
+            { num: 4, label: 'Db3', name: 'Db', midi: 49, gauge: 2.4, side: 'L', pegIdx: 2 },
+            { num: 3, label: 'Gb3', name: 'Gb', midi: 54, gauge: 1.9, side: 'R', pegIdx: 2 },
+            { num: 2, label: 'Bb3', name: 'Bb', midi: 58, gauge: 1.5, side: 'R', pegIdx: 1 },
+            { num: 1, label: 'Eb4', name: 'eb', midi: 63, gauge: 1.15, side: 'R', pegIdx: 0 }
+          ]
+        },
+        {
+          id: 'g_full_down',
+          name: 'Full-Step Down (D G C F A d)',
+          strings: [
+            { num: 6, label: 'D2', name: 'D', midi: 38, gauge: 3.4, side: 'L', pegIdx: 0 },
+            { num: 5, label: 'G2', name: 'G', midi: 43, gauge: 2.9, side: 'L', pegIdx: 1 },
+            { num: 4, label: 'C3', name: 'C', midi: 48, gauge: 2.4, side: 'L', pegIdx: 2 },
+            { num: 3, label: 'F3', name: 'F', midi: 53, gauge: 1.9, side: 'R', pegIdx: 2 },
+            { num: 2, label: 'A3', name: 'A', midi: 57, gauge: 1.5, side: 'R', pegIdx: 1 },
+            { num: 1, label: 'D4', name: 'd', midi: 62, gauge: 1.15, side: 'R', pegIdx: 0 }
+          ]
+        },
+        {
+          id: 'g_open_g',
+          name: 'Open G (D G D G B d)',
+          strings: [
+            { num: 6, label: 'D2', name: 'D', midi: 38, gauge: 3.4, side: 'L', pegIdx: 0 },
+            { num: 5, label: 'G2', name: 'G', midi: 43, gauge: 2.9, side: 'L', pegIdx: 1 },
+            { num: 4, label: 'D3', name: 'D', midi: 50, gauge: 2.4, side: 'L', pegIdx: 2 },
+            { num: 3, label: 'G3', name: 'G', midi: 55, gauge: 1.9, side: 'R', pegIdx: 2 },
+            { num: 2, label: 'B3', name: 'B', midi: 59, gauge: 1.5, side: 'R', pegIdx: 1 },
+            { num: 1, label: 'D4', name: 'd', midi: 62, gauge: 1.15, side: 'R', pegIdx: 0 }
+          ]
+        },
+        {
+          id: 'g_open_d',
+          name: 'Open D (D A D F# A d)',
+          strings: [
+            { num: 6, label: 'D2', name: 'D', midi: 38, gauge: 3.4, side: 'L', pegIdx: 0 },
+            { num: 5, label: 'A2', name: 'A', midi: 45, gauge: 2.9, side: 'L', pegIdx: 1 },
+            { num: 4, label: 'D3', name: 'D', midi: 50, gauge: 2.4, side: 'L', pegIdx: 2 },
+            { num: 3, label: 'F#3', name: 'F#', midi: 54, gauge: 1.9, side: 'R', pegIdx: 2 },
+            { num: 2, label: 'A3', name: 'A', midi: 57, gauge: 1.5, side: 'R', pegIdx: 1 },
+            { num: 1, label: 'D4', name: 'd', midi: 62, gauge: 1.15, side: 'R', pegIdx: 0 }
+          ]
+        },
+        {
+          id: 'g_dadgad',
+          name: 'DADGAD (D A D G A d)',
+          strings: [
+            { num: 6, label: 'D2', name: 'D', midi: 38, gauge: 3.4, side: 'L', pegIdx: 0 },
+            { num: 5, label: 'A2', name: 'A', midi: 45, gauge: 2.9, side: 'L', pegIdx: 1 },
+            { num: 4, label: 'D3', name: 'D', midi: 50, gauge: 2.4, side: 'L', pegIdx: 2 },
+            { num: 3, label: 'G3', name: 'G', midi: 55, gauge: 1.9, side: 'R', pegIdx: 2 },
+            { num: 2, label: 'A3', name: 'A', midi: 57, gauge: 1.5, side: 'R', pegIdx: 1 },
+            { num: 1, label: 'D4', name: 'd', midi: 62, gauge: 1.15, side: 'R', pegIdx: 0 }
+          ]
+        }
+      ],
+      violin: [
+        {
+          id: 'v_standard',
+          name: 'Standard Western (G D A E)',
+          strings: [
+            { num: 4, label: 'G3', name: 'G', sargam: '', midi: 55, gauge: 2.8, side: 'L', pegIdx: 1 },
+            { num: 3, label: 'D4', name: 'D', sargam: '', midi: 62, gauge: 2.2, side: 'L', pegIdx: 0 },
+            { num: 2, label: 'A4', name: 'A', sargam: '', midi: 69, gauge: 1.65, side: 'R', pegIdx: 0 },
+            { num: 1, label: 'E5', name: 'E', sargam: '', midi: 76, gauge: 1.15, side: 'R', pegIdx: 1 }
+          ]
+        },
+        {
+          id: 'v_indian_d',
+          name: 'Indian Classical D (Pa Sa Pa Sa · G D G D)',
+          strings: [
+            { num: 4, label: 'G3', name: 'प̣ (G)', sargam: 'Mandra Pa', midi: 55, gauge: 2.8, side: 'L', pegIdx: 1 },
+            { num: 3, label: 'D4', name: 'सा (D)', sargam: 'Madhya Sa', midi: 62, gauge: 2.2, side: 'L', pegIdx: 0 },
+            { num: 2, label: 'G4', name: 'प (G)', sargam: 'Madhya Pa', midi: 67, gauge: 1.7, side: 'R', pegIdx: 0 },
+            { num: 1, label: 'D5', name: 'सां (D)', sargam: 'Taar Sa', midi: 74, gauge: 1.2, side: 'R', pegIdx: 1 }
+          ]
+        },
+        {
+          id: 'v_indian_csharp',
+          name: 'Indian Classical C# (G# C# G# C#)',
+          strings: [
+            { num: 4, label: 'G#3', name: 'प̣ (G#)', sargam: 'Mandra Pa', midi: 56, gauge: 2.8, side: 'L', pegIdx: 1 },
+            { num: 3, label: 'C#4', name: 'सा (C#)', sargam: 'Madhya Sa', midi: 61, gauge: 2.2, side: 'L', pegIdx: 0 },
+            { num: 2, label: 'G#4', name: 'प (G#)', sargam: 'Madhya Pa', midi: 68, gauge: 1.7, side: 'R', pegIdx: 0 },
+            { num: 1, label: 'C#5', name: 'सां (C#)', sargam: 'Taar Sa', midi: 73, gauge: 1.2, side: 'R', pegIdx: 1 }
+          ]
+        },
+        {
+          id: 'v_cross',
+          name: 'Cross-Tuning (A E A E)',
+          strings: [
+            { num: 4, label: 'A3', name: 'A', midi: 57, gauge: 2.7, side: 'L', pegIdx: 1 },
+            { num: 3, label: 'E4', name: 'E', midi: 64, gauge: 2.1, side: 'L', pegIdx: 0 },
+            { num: 2, label: 'A4', name: 'A', midi: 69, gauge: 1.65, side: 'R', pegIdx: 0 },
+            { num: 1, label: 'E5', name: 'E', midi: 76, gauge: 1.15, side: 'R', pegIdx: 1 }
+          ]
+        }
+      ]
+    };
+
+    const PREFS_KEY = 'tsm_string_tuner_prefs_v1';
+
+    const state = {
+      instrument: 'guitar',
+      allowedInstruments: ['guitar', 'violin'],
+      guitarTuningId: 'g_standard',
+      violinTuningId: 'v_standard',
+      a4Hz: 440,
+      toleranceCents: 4,
+      beepEnabled: true,
+      sustainRef: false,
+      autoDetect: true,
+      lockedStringIdx: null,
+      activeDetectIdx: null,
+      isListening: false,
+      detectedHz: 0,
+      smoothedHz: 0,
+      centsOffset: 0,
+      rmsLevel: 0,
+      lastVoiceTime: 0,
+      medianBuf: [],
+      needleCents: 0,
+      needleVel: 0,
+      inTuneDwellStartMs: 0,
+      inTuneArmedKey: '',
+      lastBeepAtMs: 0,
+      micBlankUntilMs: 0,
+      tunedFlags: [],
+      stringVibPhase: 0,
+      stringVibAmps: [0, 0, 0, 0, 0, 0],
+      sustainedStopFn: null,
+      sustainedStringIdx: null
+    };
+
+    function safeStorageGet(k) {
+      try { const v = localStorage.getItem(k); if (v) return v; } catch (_) {}
+      try { const v = sessionStorage.getItem(k); if (v) return v; } catch (_) {}
+      return '';
+    }
+    function safeStorageSet(k, v) {
+      try { localStorage.setItem(k, v); } catch (_) {}
+      try { sessionStorage.setItem(k, v); } catch (_) {}
+    }
+
+    function resolveCourseAccess() {
+      const sessionRaw = safeStorageGet('tsm_active_session_v8') || safeStorageGet('tsm_active_session_v7');
+      if (!sessionRaw) return { authorized: false, role: null, allowed: [] };
+      let sess = null;
+      try { sess = JSON.parse(sessionRaw); } catch (_) { return { authorized: false, role: null, allowed: [] }; }
+      if (!sess) return { authorized: false, role: null, allowed: [] };
+
+      if (sess.role === 'admin') {
+        return { authorized: true, role: 'admin', label: 'Admin Studio Mode', allowed: ['guitar', 'violin'] };
+      }
+
+      if (sess.role === 'student' && sess.studentId) {
+        const stateRaw = safeStorageGet('tsm_pwa_state_v8') || safeStorageGet('tsm_pwa_state_v7');
+        let stu = null;
+        if (stateRaw) {
+          try {
+            const parsed = JSON.parse(stateRaw);
+            stu = (parsed.students || []).find(x => x.id === sess.studentId) || null;
+          } catch (_) {}
+        }
+        const params = new URLSearchParams(window.location.search);
+        const qInst = String(params.get('inst') || '').toLowerCase();
+
+        const courses = stu
+          ? (Array.isArray(stu.courses) && stu.courses.length ? stu.courses : String(stu.course || '').split(/[,/]/))
+          : [];
+        let hasGuitar = courses.some(c => /guitar/i.test(String(c)));
+        let hasViolin = courses.some(c => /violin/i.test(String(c)));
+
+        if (!stu && (qInst === 'guitar' || qInst === 'violin' || qInst === 'both')) {
+          hasGuitar = qInst === 'guitar' || qInst === 'both';
+          hasViolin = qInst === 'violin' || qInst === 'both';
+        }
+
+        const allowed = [];
+        if (hasGuitar) allowed.push('guitar');
+        if (hasViolin) allowed.push('violin');
+        if (!allowed.length) return { authorized: false, role: 'student', allowed: [] };
+
+        const label = allowed.length === 2
+          ? 'Guitar & Violin'
+          : (allowed[0] === 'guitar' ? 'Guitar' : 'Violin');
+        return { authorized: true, role: 'student', label, allowed, qInst };
+      }
+
+      return { authorized: false, role: null, allowed: [] };
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = safeStorageGet(PREFS_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p.guitarTuningId && TUNINGS.guitar.some(t => t.id === p.guitarTuningId)) state.guitarTuningId = p.guitarTuningId;
+          if (p.violinTuningId && TUNINGS.violin.some(t => t.id === p.violinTuningId)) state.violinTuningId = p.violinTuningId;
+          if (typeof p.a4Hz === 'number' && p.a4Hz >= 415 && p.a4Hz <= 465) state.a4Hz = p.a4Hz;
+          if ([2, 4, 7].includes(Number(p.toleranceCents))) state.toleranceCents = Number(p.toleranceCents);
+          if (typeof p.beepEnabled === 'boolean') state.beepEnabled = p.beepEnabled;
+          if (typeof p.sustainRef === 'boolean') state.sustainRef = p.sustainRef;
+          if (p.instrument && state.allowedInstruments.includes(p.instrument)) state.instrument = p.instrument;
+        }
+      } catch (_) {}
+      if (!state.allowedInstruments.includes(state.instrument)) {
+        state.instrument = state.allowedInstruments[0];
+      }
+    }
+
+    function savePrefs() {
+      safeStorageSet(PREFS_KEY, JSON.stringify({
+        instrument: state.instrument,
+        guitarTuningId: state.guitarTuningId,
+        violinTuningId: state.violinTuningId,
+        a4Hz: state.a4Hz,
+        toleranceCents: state.toleranceCents,
+        beepEnabled: state.beepEnabled,
+        sustainRef: state.sustainRef
+      }));
+    }
+
+    function getActiveTuning() {
+      const list = TUNINGS[state.instrument] || TUNINGS.guitar;
+      const tid = state.instrument === 'guitar' ? state.guitarTuningId : state.violinTuningId;
+      return list.find(t => t.id === tid) || list[0];
+    }
+
+    function midiToHz(midi, a4 = state.a4Hz) {
+      return a4 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function getActiveStringsWithHz() {
+      const tuning = getActiveTuning();
+      return tuning.strings.map((s, idx) => ({
+        ...s,
+        idx,
+        hz: midiToHz(s.midi, state.a4Hz)
+      }));
+    }
+
+    // =========================================================================
+    // 2. AUDIO ENGINE: YIN PITCH DETECTION WITH BASS SUB-HARMONIC GUARD
+    // =========================================================================
+    let audioCtx = null;
+    let micStream = null;
+    let micSource = null;
+    let hpFilter = null;
+    let analyser = null;
+    let timeBuffer = null;
+    let yinBuffer = null;
+    let rafId = null;
+
+    function ensureAudioContext() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function detectStringPitchYIN(buf, sampleRate) {
+      const len = buf.length;
+      const halfLen = len >> 1;
+      if (!yinBuffer || yinBuffer.length < halfLen) {
+        yinBuffer = new Float32Array(halfLen);
+      }
+
+      let sumSq = 0;
+      for (let i = 0; i < len; i++) sumSq += buf[i] * buf[i];
+      const rms = Math.sqrt(sumSq / len);
+      if (rms < 0.0045) return { hz: -1, rms, clarity: 0 };
+
+      let minHz = state.instrument === 'guitar' ? 62 : 165;
+      let maxHz = state.instrument === 'guitar' ? 740 : 1650;
+
+      // Narrow search window cleanly when student has locked a specific string
+      if (!state.autoDetect && state.lockedStringIdx !== null) {
+        const target = getActiveStringsWithHz()[state.lockedStringIdx];
+        if (target) {
+          minHz = Math.max(52, target.hz * 0.62);
+          maxHz = Math.min(1800, target.hz * 1.62);
+        }
+      }
+
+      const minTau = Math.max(2, Math.floor(sampleRate / maxHz));
+      const maxTau = Math.min(halfLen - 2, Math.ceil(sampleRate / minHz));
+
+      yinBuffer[0] = 1;
+      let runningSum = 0;
+      for (let tau = 1; tau <= maxTau; tau++) {
+        let sum = 0;
+        for (let i = 0; i < halfLen; i++) {
+          const d = buf[i] - buf[i + tau];
+          sum += d * d;
+        }
+        yinBuffer[tau] = sum;
+        runningSum += sum;
+        yinBuffer[tau] = runningSum > 0 ? (yinBuffer[tau] * tau) / runningSum : 1;
+      }
+
+      const threshold = 0.14;
+      let tauEstimate = -1;
+      for (let tau = minTau; tau < maxTau; tau++) {
+        if (yinBuffer[tau] < threshold) {
+          while (tau + 1 < maxTau && yinBuffer[tau + 1] < yinBuffer[tau]) tau++;
+          tauEstimate = tau;
+          break;
+        }
+      }
+
+      if (tauEstimate === -1) {
+        let minVal = 1;
+        let minIdx = -1;
+        for (let tau = minTau; tau < maxTau; tau++) {
+          if (yinBuffer[tau] < minVal) {
+            minVal = yinBuffer[tau];
+            minIdx = tau;
+          }
+        }
+        if (minIdx !== -1 && minVal < 0.24) tauEstimate = minIdx;
+        else return { hz: -1, rms, clarity: 0 };
+      }
+
+      // Bass Sub-Harmonic Octave Guard:
+      // Acoustic Guitar E2 (82.4Hz) and A2 (110Hz) often have strong 2nd harmonic energy,
+      // causing tauEstimate to lock onto half-period (octave up). Check 2*tau and 3*tau!
+      if (state.instrument === 'guitar') {
+        const sub2 = Math.round(tauEstimate * 2);
+        if (sub2 < maxTau - 2) {
+          let bestSub = -1;
+          let bestVal = 1;
+          for (let t = Math.max(minTau, sub2 - 4); t <= Math.min(maxTau - 1, sub2 + 4); t++) {
+            if (yinBuffer[t] < bestVal) {
+              bestVal = yinBuffer[t];
+              bestSub = t;
+            }
+          }
+          if (bestSub !== -1 && bestVal < 0.24 && bestVal <= yinBuffer[tauEstimate] + 0.08) {
+            tauEstimate = bestSub;
+          }
+        }
+      }
+
+      let betterTau = tauEstimate;
+      if (tauEstimate > 1 && tauEstimate < maxTau - 1) {
+        const s0 = yinBuffer[tauEstimate - 1];
+        const s1 = yinBuffer[tauEstimate];
+        const s2 = yinBuffer[tauEstimate + 1];
+        const denom = 2 * s1 - s2 - s0;
+        if (Math.abs(denom) > 1e-9) {
+          const shift = (s2 - s0) / (2 * denom);
+          if (Math.abs(shift) < 1) betterTau = tauEstimate + shift;
+        }
+      }
+
+      const hz = sampleRate / betterTau;
+      const clarity = Math.max(0, Math.min(1, 1 - yinBuffer[tauEstimate]));
+      return { hz, rms, clarity };
+    }
+
+    // =========================================================================
+    // 3. REALISTIC GUITAR (KARPLUS-STRONG) & VIOLIN (FORMANT BOW) SYNTHESIS
+    //    + STUDIO IN-TUNE CONFIRMATION BEEP
+    // =========================================================================
+    function stopAllReferenceAudio() {
+      if (typeof state.sustainedStopFn === 'function') {
+        try { state.sustainedStopFn(); } catch (_) {}
+        state.sustainedStopFn = null;
+      }
+      state.sustainedStringIdx = null;
+      const stopBtn = document.getElementById('btnStopSound');
+      if (stopBtn) stopBtn.classList.add('hidden');
+      releaseScreenWakeLock();
+    }
+
+    function playInTuneBeep() {
+      if (!state.beepEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const nowMs = performance.now();
+      state.lastBeepAtMs = nowMs;
+      // Blank mic detection briefly so speaker beep never moves the VU needle
+      state.micBlankUntilMs = Math.max(state.micBlankUntilMs, nowMs + 430);
+
+      const t0 = ctx.currentTime + 0.01;
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, t0);
+      master.gain.exponentialRampToValueAtTime(0.18, t0 + 0.015);
+      master.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+      master.connect(ctx.destination);
+
+      const osc1 = ctx.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(1046.5, t0); // C6 clean confirmation tone
+
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(1567.98, t0); // G6 subtle fifth bell sheen
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.28, t0);
+
+      osc1.connect(master);
+      osc2.connect(g2);
+      g2.connect(master);
+
+      osc1.start(t0);
+      osc2.start(t0);
+      osc1.stop(t0 + 0.26);
+      osc2.stop(t0 + 0.26);
+    }
+
+    function playKarplusStrongGuitarString(freqHz) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const sr = ctx.sampleRate;
+      const durationSec = 3.2;
+      const totalSamples = Math.floor(sr * durationSec);
+      const buf = ctx.createBuffer(1, totalSamples, sr);
+      const out = buf.getChannelData(0);
+
+      const period = Math.max(8, Math.round(sr / freqHz));
+      const delayLine = new Float32Array(period);
+
+      // Pick-shaped noise burst excitation with smooth 1-pole pre-lowpass for natural finger/pick warmth
+      let prevSeed = 0;
+      const pickPos = Math.max(2, Math.floor(period * 0.19));
+      const seedRaw = new Float32Array(period);
+      for (let i = 0; i < period; i++) {
+        const w = Math.random() * 2 - 1;
+        prevSeed = prevSeed * 0.35 + w * 0.65;
+        seedRaw[i] = prevSeed;
+      }
+      for (let i = 0; i < period; i++) {
+        delayLine[i] = seedRaw[i] - 0.55 * seedRaw[(i + period - pickPos) % period];
+      }
+
+      // Loss factor scaled smoothly by frequency (lower strings sustain warmly, high strings crisp)
+      const loss = freqHz < 130 ? 0.9968 : (freqHz < 220 ? 0.9956 : 0.9942);
+      const brightWeight = freqHz < 150 ? 0.42 : 0.50;
+
+      let ptr = 0;
+      let prev = delayLine[period - 1];
+      for (let i = 0; i < totalSamples; i++) {
+        const cur = delayLine[ptr];
+        out[i] = cur;
+        const filtered = (cur * brightWeight + prev * (1 - brightWeight)) * loss;
+        delayLine[ptr] = filtered;
+        prev = cur;
+        ptr++;
+        if (ptr >= period) ptr = 0;
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      // Acoustic guitar soundhole + top-plate body resonance shaping
+      const bodyAir = ctx.createBiquadFilter();
+      bodyAir.type = 'peaking';
+      bodyAir.frequency.value = 108;
+      bodyAir.Q.value = 2.4;
+      bodyAir.gain.value = 5.5;
+
+      const bodyWood = ctx.createBiquadFilter();
+      bodyWood.type = 'peaking';
+      bodyWood.frequency.value = 235;
+      bodyWood.Q.value = 1.8;
+      bodyWood.gain.value = 3.2;
+
+      const warmShelf = ctx.createBiquadFilter();
+      warmShelf.type = 'lowpass';
+      warmShelf.frequency.value = 4400;
+
+      const gain = ctx.createGain();
+      const t0 = ctx.currentTime;
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.linearRampToValueAtTime(0.55, t0 + 0.004);
+      gain.gain.setValueAtTime(0.55, t0 + 2.2);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + durationSec);
+
+      src.connect(bodyAir);
+      bodyAir.connect(bodyWood);
+      bodyWood.connect(warmShelf);
+      warmShelf.connect(gain);
+      gain.connect(ctx.destination);
+
+      src.start(t0);
+      src.stop(t0 + durationSec);
+
+      return () => {
+        try {
+          const nowT = ctx.currentTime;
+          gain.gain.cancelScheduledValues(nowT);
+          gain.gain.setValueAtTime(Math.max(0.001, gain.gain.value), nowT);
+          gain.gain.exponentialRampToValueAtTime(0.0001, nowT + 0.08);
+          src.stop(nowT + 0.09);
+        } catch (_) {}
+      };
+    }
+
+    function playBowedViolinString(freqHz, sustainMode = false) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+
+      // Helmholtz-like bowed sawtooth + sub-body richness
+      const oscMain = ctx.createOscillator();
+      oscMain.type = 'sawtooth';
+      oscMain.frequency.setValueAtTime(freqHz, t0);
+
+      const oscSub = ctx.createOscillator();
+      oscSub.type = 'triangle';
+      oscSub.frequency.setValueAtTime(freqHz, t0);
+
+      // Gentle expressive bow vibrato with natural 220ms delayed onset
+      const vibLfo = ctx.createOscillator();
+      vibLfo.type = 'sine';
+      vibLfo.frequency.setValueAtTime(5.2, t0);
+      const vibDepth = ctx.createGain();
+      vibDepth.gain.setValueAtTime(0, t0);
+      vibDepth.gain.linearRampToValueAtTime(freqHz * 0.0032, t0 + 0.45);
+      vibLfo.connect(vibDepth);
+      vibDepth.connect(oscMain.frequency);
+      vibDepth.connect(oscSub.frequency);
+
+      // Rosin bow bite noise burst (first 75ms)
+      const noiseLen = Math.floor(ctx.sampleRate * 0.12);
+      const nBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+      const nData = nBuf.getChannelData(0);
+      for (let i = 0; i < noiseLen; i++) nData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.028));
+      const nSrc = ctx.createBufferSource();
+      nSrc.buffer = nBuf;
+      const nBand = ctx.createBiquadFilter();
+      nBand.type = 'bandpass';
+      nBand.frequency.value = Math.min(4200, freqHz * 4.5);
+      nBand.Q.value = 1.6;
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.14, t0);
+      nSrc.connect(nBand);
+      nBand.connect(nGain);
+
+      // Multi-band Violin Wooden Body Resonance Formants (A0, B1-, B1+, Bridge Hill)
+      const mixIn = ctx.createGain();
+      mixIn.gain.setValueAtTime(1.0, t0);
+
+      const gMain = ctx.createGain();
+      gMain.gain.setValueAtTime(0.45, t0);
+      const gSub = ctx.createGain();
+      gSub.gain.setValueAtTime(0.28, t0);
+
+      oscMain.connect(gMain);
+      oscSub.connect(gSub);
+      gMain.connect(mixIn);
+      gSub.connect(mixIn);
+      nGain.connect(mixIn);
+
+      const fA0 = ctx.createBiquadFilter();
+      fA0.type = 'peaking';
+      fA0.frequency.value = 285;
+      fA0.Q.value = 2.5;
+      fA0.gain.value = 5.0;
+
+      const fB1 = ctx.createBiquadFilter();
+      fB1.type = 'peaking';
+      fB1.frequency.value = 515;
+      fB1.Q.value = 2.0;
+      fB1.gain.value = 4.2;
+
+      const fBridge = ctx.createBiquadFilter();
+      fBridge.type = 'peaking';
+      fBridge.frequency.value = 2450;
+      fBridge.Q.value = 1.4;
+      fBridge.gain.value = 3.5;
+
+      const fCut = ctx.createBiquadFilter();
+      fCut.type = 'lowpass';
+      fCut.frequency.value = freqHz > 500 ? 4600 : 3400;
+
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, t0);
+      masterGain.gain.linearRampToValueAtTime(0.24, t0 + 0.095);
+
+      mixIn.connect(fA0);
+      fA0.connect(fB1);
+      fB1.connect(fBridge);
+      fBridge.connect(fCut);
+      fCut.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      oscMain.start(t0);
+      oscSub.start(t0);
+      vibLfo.start(t0);
+      nSrc.start(t0);
+
+      let stopped = false;
+      const stopNow = () => {
+        if (stopped) return;
+        stopped = true;
+        try {
+          const nt = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(nt);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), nt);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, nt + 0.16);
+          oscMain.stop(nt + 0.18);
+          oscSub.stop(nt + 0.18);
+          vibLfo.stop(nt + 0.18);
+        } catch (_) {}
+      };
+
+      if (!sustainMode) {
+        masterGain.gain.setValueAtTime(0.24, t0 + 1.8);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.45);
+        oscMain.stop(t0 + 2.5);
+        oscSub.stop(t0 + 2.5);
+        vibLfo.stop(t0 + 2.5);
+      }
+
+      return stopNow;
+    }
+
+    function triggerStringTouch(strIdx, lockTarget = true) {
+      const strings = getActiveStringsWithHz();
+      const s = strings[strIdx];
+      if (!s) return;
+
+      // Blank mic detection while reference note plays so speaker doesn't spin VU needle
+      state.micBlankUntilMs = performance.now() + (state.sustainRef ? 500 : 750);
+
+      // Animate touched string vibration
+      state.stringVibAmps[strIdx] = 1.0;
+
+      if (lockTarget) {
+        state.autoDetect = false;
+        state.lockedStringIdx = strIdx;
+        state.activeDetectIdx = strIdx;
+        state.inTuneDwellStartMs = 0;
+        document.getElementById('btnUnlockAuto').classList.remove('hidden');
+        document.getElementById('readoutModeTag').textContent = 'LOCKED';
+        document.getElementById('readoutNoteName').textContent = s.label;
+        document.getElementById('readoutStringSub').textContent = s.sargam ? `${s.sargam} · String ${s.num}` : `String ${s.num}`;
+        document.getElementById('readoutTargetHz').textContent = `${s.hz.toFixed(1)} Hz`;
+        document.getElementById('readoutActionHint').textContent = 'Pluck or bow this string';
+      }
+
+      const prevSustained = state.sustainedStringIdx;
+      stopAllReferenceAudio();
+
+      if (state.sustainRef && prevSustained === strIdx) {
+        renderStringPads();
+        renderInstrumentSvg();
+        return;
+      }
+
+      if (state.instrument === 'guitar') {
+        const stopFn = playKarplusStrongGuitarString(s.hz);
+        if (state.sustainRef) {
+          let active = true;
+          let curStop = stopFn;
+          const intervalId = setInterval(() => {
+            if (!active) return;
+            state.stringVibAmps[strIdx] = 0.85;
+            curStop = playKarplusStrongGuitarString(s.hz);
+          }, 2350);
+          state.sustainedStringIdx = strIdx;
+          state.sustainedStopFn = () => {
+            active = false;
+            clearInterval(intervalId);
+            if (typeof curStop === 'function') curStop();
+          };
+          document.getElementById('btnStopSound').classList.remove('hidden');
+          acquireScreenWakeLock();
+        }
+      } else {
+        const stopFn = playBowedViolinString(s.hz, state.sustainRef);
+        if (state.sustainRef) {
+          state.sustainedStringIdx = strIdx;
+          state.sustainedStopFn = stopFn;
+          document.getElementById('btnStopSound').classList.remove('hidden');
+          acquireScreenWakeLock();
+        }
+      }
+
+      renderStringPads();
+      renderInstrumentSvg();
+    }
+
+    // =========================================================================
+    // 4. WAKE LOCK & MICROPHONE CONTROL
+    // =========================================================================
+    let screenWakeLock = null;
+
+    function updateToolbarStatus() {
+      const sub = document.getElementById('toolbarSubline');
+      if (!sub) return;
+      const status = state.isListening
+        ? (screenWakeLock ? 'Listening · Screen Awake' : 'Listening')
+        : 'Ready';
+      sub.textContent = `A4 = ${state.a4Hz.toFixed(1)} Hz · ${status}`;
+      document.getElementById('vuCalibrationPlate').textContent =
+        `A4 = ${state.a4Hz.toFixed(1)} HZ · TOL ±${state.toleranceCents}¢`;
+    }
+
+    async function acquireScreenWakeLock() {
+      if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      if (screenWakeLock && !screenWakeLock.released) {
+        updateToolbarStatus();
+        return;
+      }
+      try {
+        const sentinel = await navigator.wakeLock.request('screen');
+        screenWakeLock = sentinel;
+        sentinel.addEventListener('release', () => {
+          if (screenWakeLock === sentinel) screenWakeLock = null;
+          updateToolbarStatus();
+        });
+        updateToolbarStatus();
+      } catch (_) {
+        screenWakeLock = null;
+      }
+    }
+
+    async function releaseScreenWakeLock(force = false) {
+      if (!force && (state.isListening || state.sustainedStopFn)) return;
+      if (screenWakeLock) {
+        const sentinel = screenWakeLock;
+        screenWakeLock = null;
+        try { await sentinel.release(); } catch (_) {}
+      }
+      updateToolbarStatus();
+    }
+
+    async function toggleMic() {
+      if (state.isListening) stopMic();
+      else await startMic();
+    }
+
+    async function startMic() {
+      hideMicError();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showMicError('Microphone access is not supported in this browser. Please open over HTTPS in Chrome, Safari, or Edge.');
+        return;
+      }
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) {
+          showMicError('Web Audio API is unavailable.');
+          return;
+        }
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
+        micSource = ctx.createMediaStreamSource(micStream);
+        hpFilter = ctx.createBiquadFilter();
+        hpFilter.type = 'highpass';
+        hpFilter.frequency.value = state.instrument === 'guitar' ? 56 : 145;
+
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 4096;
+        analyser.smoothingTimeConstant = 0;
+
+        micSource.connect(hpFilter);
+        hpFilter.connect(analyser);
+
+        timeBuffer = new Float32Array(analyser.fftSize);
+        state.isListening = true;
+        state.medianBuf = [];
+        state.smoothedHz = 0;
+        state.inTuneDwellStartMs = 0;
+        updateMicButtonUI();
+        updateToolbarStatus();
+        acquireScreenWakeLock();
+      } catch (err) {
+        let msg = 'Could not access microphone. Please allow microphone permission and try again.';
+        if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+          msg = 'Microphone permission was denied. Enable Microphone permission in browser settings and tap Start Mic.';
+        } else if (err && err.name === 'NotFoundError') {
+          msg = 'No microphone was found on this device.';
+        }
+        showMicError(msg);
+      }
+    }
+
+    function stopMic() {
+      state.isListening = false;
+      if (micSource) { try { micSource.disconnect(); } catch (_) {} micSource = null; }
+      if (hpFilter) { try { hpFilter.disconnect(); } catch (_) {} hpFilter = null; }
+      if (micStream) {
+        micStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+        micStream = null;
+      }
+      analyser = null;
+      state.medianBuf = [];
+      state.rmsLevel = 0;
+      state.inTuneDwellStartMs = 0;
+      document.getElementById('signalMeterBar').style.width = '0%';
+      updateMicButtonUI();
+      updateToolbarStatus();
+      setPilotLamps('idle');
+      releaseScreenWakeLock();
+    }
+
+    function updateMicButtonUI() {
+      const btn = document.getElementById('btnToggleMic');
+      const label = document.getElementById('micBtnLabel');
+      const icon = document.getElementById('micBtnIcon');
+      if (state.isListening) {
+        btn.style.background = 'linear-gradient(180deg, #EF4444 0%, #B91C1C 100%)';
+        btn.style.borderColor = '#7F1D1D';
+        btn.style.color = '#FFFFFF';
+        label.textContent = 'Stop Mic';
+        icon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>';
+      } else {
+        btn.style.background = '';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+        label.textContent = 'Start Mic';
+        icon.innerHTML = '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>';
+      }
+    }
+
+    function setPilotLamps(mode) {
+      const lFlat = document.getElementById('lampFlat');
+      const lInTune = document.getElementById('lampInTune');
+      const lSharp = document.getElementById('lampSharp');
+      if (!lFlat || !lInTune || !lSharp) return;
+      lFlat.className = 'pilot-lamp' + (mode === 'flat' ? ' lit-amber' : '');
+      lInTune.className = 'pilot-lamp' + (mode === 'in_tune' ? ' lit-green' : '');
+      lSharp.className = 'pilot-lamp' + (mode === 'sharp' ? ' lit-red' : '');
+    }
+
+    // =========================================================================
+    // 5. MAIN 60FPS ANALYSIS, SPRING-DAMPED VU NEEDLE & STRING VIBRATION LOOP
+    // =========================================================================
+    function matchTargetString(freqHz) {
+      const strings = getActiveStringsWithHz();
+      if (!state.autoDetect && state.lockedStringIdx !== null && strings[state.lockedStringIdx]) {
+        const s = strings[state.lockedStringIdx];
+        const cents = 1200 * Math.log2(freqHz / s.hz);
+        return { str: s, cents };
+      }
+      let best = null;
+      let bestAbsCents = Infinity;
+      for (const s of strings) {
+        const cents = 1200 * Math.log2(freqHz / s.hz);
+        if (Math.abs(cents) < bestAbsCents) {
+          bestAbsCents = Math.abs(cents);
+          best = { str: s, cents };
+        }
+      }
+      return best;
+    }
+
+    let lastSvgRefreshAt = 0;
+
+    function mainLoop(now) {
+      rafId = requestAnimationFrame(mainLoop);
+      state.stringVibPhase += 0.42;
+
+      let activeVoice = false;
+
+      if (state.isListening && analyser && timeBuffer && audioCtx) {
+        if (now >= state.micBlankUntilMs) {
+          analyser.getFloatTimeDomainData(timeBuffer);
+          const { hz, rms, clarity } = detectStringPitchYIN(timeBuffer, audioCtx.sampleRate);
+          const lvlPct = Math.min(100, Math.round(Math.pow(Math.min(1, rms * 6.2), 0.6) * 100));
+          state.rmsLevel = state.rmsLevel * 0.7 + (lvlPct / 100) * 0.3;
+          document.getElementById('signalMeterBar').style.width = `${lvlPct}%`;
+
+          if (hz > 0 && clarity >= 0.72) {
+            state.medianBuf.push(hz);
+            while (state.medianBuf.length > 5) state.medianBuf.shift();
+            const sorted = [...state.medianBuf].sort((a, b) => a - b);
+            const medHz = sorted[Math.floor(sorted.length / 2)];
+
+            const jumpSemis = state.smoothedHz ? Math.abs(12 * Math.log2(medHz / state.smoothedHz)) : 99;
+            if (!state.smoothedHz || jumpSemis > 1.2) state.smoothedHz = medHz;
+            else state.smoothedHz = state.smoothedHz * 0.72 + medHz * 0.28;
+
+            const match = matchTargetString(state.smoothedHz);
+            if (match) {
+              activeVoice = true;
+              state.lastVoiceTime = now;
+              state.detectedHz = state.smoothedHz;
+              state.centsOffset = Math.max(-50, Math.min(50, match.cents));
+              const prevIdx = state.activeDetectIdx;
+              state.activeDetectIdx = match.str.idx;
+              if (prevIdx !== match.str.idx) {
+                state.inTuneDwellStartMs = 0;
+              }
+
+              // Subtle sympathetic visual string quiver when tuning live
+              state.stringVibAmps[match.str.idx] = Math.max(state.stringVibAmps[match.str.idx], Math.min(0.75, state.rmsLevel * 1.1));
+
+              const absC = Math.abs(match.cents);
+              const noteEl = document.getElementById('readoutNoteName');
+              const subEl = document.getElementById('readoutStringSub');
+              const hzEl = document.getElementById('readoutHz');
+              const tgtEl = document.getElementById('readoutTargetHz');
+              const centsEl = document.getElementById('readoutCents');
+              const hintEl = document.getElementById('readoutActionHint');
+
+              noteEl.textContent = match.str.label;
+              subEl.textContent = match.str.sargam ? `${match.str.sargam} · String ${match.str.num}` : `String ${match.str.num}`;
+              hzEl.textContent = state.smoothedHz.toFixed(1);
+              tgtEl.textContent = `${match.str.hz.toFixed(1)} Hz`;
+
+              const rawCents = Math.max(-99, Math.min(99, match.cents));
+              centsEl.textContent = `${rawCents >= 0 ? '+' : ''}${rawCents.toFixed(1)} ¢`;
+
+              if (absC <= state.toleranceCents) {
+                centsEl.style.color = '#4ADE80';
+                hintEl.textContent = 'IN TUNE ✓';
+                hintEl.style.color = '#4ADE80';
+                setPilotLamps('in_tune');
+
+                // Dwell confirmation (~290ms steady) -> Beep & Mark Tuned!
+                if (!state.inTuneDwellStartMs) state.inTuneDwellStartMs = now;
+                const heldMs = now - state.inTuneDwellStartMs;
+                const armKey = `${state.instrument}:${getActiveTuning().id}:${match.str.idx}`;
+                if (heldMs >= 290 && state.inTuneArmedKey !== armKey && (now - state.lastBeepAtMs) > 950) {
+                  state.inTuneArmedKey = armKey;
+                  if (!state.tunedFlags[match.str.idx]) {
+                    state.tunedFlags[match.str.idx] = true;
+                    renderTunedChecklist();
+                  }
+                  playInTuneBeep();
+                }
+              } else {
+                // Re-arm beep once pitch clearly leaves tolerance zone
+                if (absC > state.toleranceCents + 6) {
+                  const curKey = `${state.instrument}:${getActiveTuning().id}:${match.str.idx}`;
+                  if (state.inTuneArmedKey === curKey) state.inTuneArmedKey = '';
+                }
+                state.inTuneDwellStartMs = 0;
+
+                if (rawCents < 0) {
+                  centsEl.style.color = '#FBBF24';
+                  hintEl.textContent = absC > 22 ? 'Too Flat — Tighten Peg ↑↑' : 'Slightly Flat — Tighten Peg ↑';
+                  hintEl.style.color = '#FBBF24';
+                  setPilotLamps('flat');
+                } else {
+                  centsEl.style.color = '#FB7185';
+                  hintEl.textContent = absC > 22 ? 'Too Sharp — Loosen Peg ↓↓' : 'Slightly Sharp — Loosen Peg ↓';
+                  hintEl.style.color = '#FB7185';
+                  setPilotLamps('sharp');
+                }
+              }
+            }
+          }
+        }
+      }
+
+      if (!activeVoice && state.isListening && (now - state.lastVoiceTime) > 650) {
+        state.inTuneDwellStartMs = 0;
+        setPilotLamps('idle');
+        const hintEl = document.getElementById('readoutActionHint');
+        if (hintEl && (now - state.lastVoiceTime) > 900) {
+          hintEl.textContent = state.autoDetect ? 'Pluck or bow a string' : 'Play the locked string';
+          hintEl.style.color = '#B8A58C';
+        }
+      }
+
+      // Spring-damper physical needle dynamics
+      const hasLiveSignal = state.isListening && (now - state.lastVoiceTime) < 600;
+      const targetCents = hasLiveSignal ? state.centsOffset : 0;
+      const springForce = (targetCents - state.needleCents) * 0.16;
+      state.needleVel = (state.needleVel + springForce) * 0.66;
+      state.needleCents += state.needleVel;
+
+      drawVintageVuMeter(hasLiveSignal);
+
+      // Decay vibrating string amplitudes & refresh SVG smoothly
+      let anyVib = false;
+      for (let i = 0; i < state.stringVibAmps.length; i++) {
+        if (state.stringVibAmps[i] > 0.015) {
+          state.stringVibAmps[i] *= 0.965;
+          anyVib = true;
+        } else {
+          state.stringVibAmps[i] = 0;
+        }
+      }
+      if ((anyVib || hasLiveSignal) && (now - lastSvgRefreshAt) > 36) {
+        lastSvgRefreshAt = now;
+        updateAnimatedStringsInSvg();
+      }
+    }
+
+    // =========================================================================
+    // 6. VINTAGE BIG VU METER CANVAS RENDERER
+    // =========================================================================
+    function drawVintageVuMeter(hasLiveSignal) {
+      const canvas = document.getElementById('vuMeterCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+
+      const c = canvas.getContext('2d');
+      const w = rect.width;
+      const h = rect.height;
+
+      c.save();
+      c.scale(dpr, dpr);
+      c.clearRect(0, 0, w, h);
+
+      // Pivot positioned slightly below bottom edge for sweeping classic analog arc
+      const cx = w * 0.5;
+      const cy = h * 0.96;
+      const rOuter = Math.min(w * 0.45, h * 0.80);
+      const arcSpan = Math.PI * 0.64; // ~115 degrees total sweep
+      const minAng = -Math.PI / 2 - arcSpan / 2;
+      const maxAng = -Math.PI / 2 + arcSpan / 2;
+      const centsToAng = (cents) => -Math.PI / 2 + (Math.max(-50, Math.min(50, cents)) / 50) * (arcSpan / 2);
+
+      // Warm tungsten glow concentrated under the emerald target center
+      const inTuneNow = hasLiveSignal && Math.abs(state.centsOffset) <= state.toleranceCents;
+      const glow = c.createRadialGradient(cx, cy - rOuter * 0.72, 6, cx, cy - rOuter * 0.72, rOuter * 0.65);
+      if (inTuneNow) {
+        glow.addColorStop(0, 'rgba(34, 197, 94, 0.34)');
+        glow.addColorStop(0.55, 'rgba(245, 196, 105, 0.14)');
+        glow.addColorStop(1, 'rgba(255, 250, 232, 0)');
+      } else {
+        glow.addColorStop(0, 'rgba(255, 200, 105, 0.25)');
+        glow.addColorStop(1, 'rgba(255, 250, 232, 0)');
+      }
+      c.fillStyle = glow;
+      c.fillRect(0, 0, w, h);
+
+      // Emerald calibrated tolerance band
+      const tolStart = centsToAng(-state.toleranceCents);
+      const tolEnd = centsToAng(state.toleranceCents);
+      c.beginPath();
+      c.arc(cx, cy, rOuter - 7, tolStart, tolEnd);
+      c.lineWidth = 14;
+      c.strokeStyle = inTuneNow ? 'rgba(22, 163, 74, 0.42)' : 'rgba(22, 163, 74, 0.22)';
+      c.stroke();
+
+      // Main scale base arc (Flat/Center dark espresso + Sharp +10..+50 crimson hardware styling)
+      c.beginPath();
+      c.arc(cx, cy, rOuter, minAng, centsToAng(10));
+      c.lineWidth = 2.2;
+      c.strokeStyle = '#2B1F14';
+      c.stroke();
+
+      c.beginPath();
+      c.arc(cx, cy, rOuter, centsToAng(10), maxAng);
+      c.lineWidth = 2.6;
+      c.strokeStyle = '#B91C1C';
+      c.stroke();
+
+      // Inner sub-arc for authentic studio VU look
+      c.beginPath();
+      c.arc(cx, cy, rOuter - 15, minAng, maxAng);
+      c.lineWidth = 1;
+      c.strokeStyle = 'rgba(72, 52, 32, 0.4)';
+      c.stroke();
+
+      // Tick graduations every 2 cents, medium every 5, major every 10
+      for (let ct = -50; ct <= 50; ct += 2) {
+        const ang = centsToAng(ct);
+        const isMajor = ct % 10 === 0;
+        const isMid = !isMajor && ct % 5 === 0;
+        const tickLen = isMajor ? 15 : (isMid ? 10 : 5);
+        const r1 = rOuter;
+        const r2 = rOuter - tickLen;
+
+        c.beginPath();
+        c.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        c.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+        c.lineWidth = isMajor ? 2 : (isMid ? 1.4 : 0.9);
+        if (Math.abs(ct) <= state.toleranceCents) c.strokeStyle = '#15803D';
+        else if (ct > 10) c.strokeStyle = '#B91C1C';
+        else c.strokeStyle = '#2B1F14';
+        c.stroke();
+
+        if (isMajor) {
+          const lr = rOuter + 18;
+          const lx = cx + Math.cos(ang) * lr;
+          const ly = cy + Math.sin(ang) * lr;
+          c.font = `800 11px 'JetBrains Mono', monospace`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillStyle = ct === 0 ? '#15803D' : (ct > 10 ? '#B91C1C' : '#2B1F14');
+          c.fillText(ct === 0 ? '0' : (ct > 0 ? `+${ct}` : `${ct}`), lx, ly);
+        }
+      }
+
+      // Vintage dial typography ("VU" & Active Instrument / Note)
+      c.fillStyle = 'rgba(43, 31, 20, 0.85)';
+      c.font = `800 ${Math.round(Math.max(20, w * 0.055))}px 'Plus Jakarta Sans', sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('VU', cx, cy - rOuter * 0.44);
+
+      const strings = getActiveStringsWithHz();
+      const dispStr = state.activeDetectIdx !== null ? strings[state.activeDetectIdx] : null;
+      if (dispStr) {
+        c.fillStyle = inTuneNow ? '#15803D' : '#5C4429';
+        c.font = `700 12px 'JetBrains Mono', monospace`;
+        c.fillText(`${dispStr.label} (${dispStr.hz.toFixed(1)} Hz)`, cx, cy - rOuter * 0.27);
+      } else {
+        c.fillStyle = '#755B3D';
+        c.font = `700 11px 'Plus Jakarta Sans', sans-serif`;
+        c.fillText(state.instrument === 'guitar' ? 'GUITAR TUNER' : 'VIOLIN TUNER', cx, cy - rOuter * 0.27);
+      }
+
+      // Needle Shadow + Crisp Tapered Analog Needle
+      const nAng = centsToAng(state.needleCents);
+      const nLen = rOuter - 3;
+      const nx = cx + Math.cos(nAng) * nLen;
+      const ny = cy + Math.sin(nAng) * nLen;
+
+      c.beginPath();
+      c.moveTo(cx + 2, cy + 2);
+      c.lineTo(nx + 2.5, ny + 2.5);
+      c.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+      c.lineWidth = 3.2;
+      c.lineCap = 'round';
+      c.stroke();
+
+      c.beginPath();
+      c.moveTo(cx, cy);
+      c.lineTo(nx, ny);
+      c.strokeStyle = inTuneNow ? '#14532D' : '#1C1917';
+      c.lineWidth = 2.6;
+      c.lineCap = 'round';
+      c.stroke();
+
+      // Brass Pivot Cap Dome at Bottom Center
+      const capGrad = c.createRadialGradient(cx - 4, cy - 10, 2, cx, cy, 24);
+      capGrad.addColorStop(0, '#FFF1C1');
+      capGrad.addColorStop(0.5, '#A98442');
+      capGrad.addColorStop(1, '#4A3413');
+      c.beginPath();
+      c.arc(cx, cy, 22, Math.PI, 0);
+      c.fillStyle = capGrad;
+      c.fill();
+      c.strokeStyle = '#38260B';
+      c.lineWidth = 1.5;
+      c.stroke();
+
+      c.restore();
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE GUITAR & VIOLIN HEADSTOCK / STRINGS SVG PICTURE
+    // =========================================================================
+    function buildStringPath(xTop, yTop, xBot, yBot, vibAmp, phase, idx) {
+      if (vibAmp <= 0.02) {
+        return `M ${xTop} ${yTop} L ${xBot} ${yBot}`;
+      }
+      const dx = Math.sin(phase + idx * 1.3) * (vibAmp * 5.2);
+      const midX = (xTop + xBot) * 0.5 + dx;
+      const midY = (yTop + yBot) * 0.5;
+      return `M ${xTop} ${yTop} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${xBot} ${yBot}`;
+    }
+
+    function renderInstrumentSvg() {
+      const svg = document.getElementById('instrumentSvg');
+      if (!svg) return;
+      const strings = getActiveStringsWithHz();
+      const activeIdx = !state.autoDetect ? state.lockedStringIdx : state.activeDetectIdx;
+      const inTuneNow = state.isListening && (performance.now() - state.lastVoiceTime) < 600 && Math.abs(state.centsOffset) <= state.toleranceCents;
+
+      if (state.instrument === 'guitar') {
+        document.getElementById('diagramHeading').textContent = 'Acoustic Guitar Strings & Pegs';
+        // 6-String Rosewood Headstock + 3L / 3R Chrome Tuners + Nut + Neck
+        const pegRowsY = [82, 146, 210];
+        const nutY = 266;
+        const botY = 428;
+        const stringNutXs = [135, 153, 171, 189, 207, 225];
+        const postAnchors = [
+          { x: 136, y: pegRowsY[0] }, // 6E (Top Left)
+          { x: 141, y: pegRowsY[1] }, // 5A (Mid Left)
+          { x: 146, y: pegRowsY[2] }, // 4D (Bot Left)
+          { x: 214, y: pegRowsY[2] }, // 3G (Bot Right)
+          { x: 219, y: pegRowsY[1] }, // 2B (Mid Right)
+          { x: 224, y: pegRowsY[0] }  // 1e (Top Right)
+        ];
+
+        let svgHtml = `
+          <defs>
+            <linearGradient id="gWood" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#3E2517"/>
+              <stop offset="50%" stop-color="#5B3621"/>
+              <stop offset="100%" stop-color="#362014"/>
+            </linearGradient>
+            <linearGradient id="gNeck" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#1E1410"/>
+              <stop offset="50%" stop-color="#2E1F18"/>
+              <stop offset="100%" stop-color="#1A110E"/>
+            </linearGradient>
+            <linearGradient id="chromePeg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F8FAFC"/>
+              <stop offset="55%" stop-color="#94A3B8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Neck & Rosewood Fretboard -->
+          <rect x="118" y="264" width="124" height="168" rx="4" fill="url(#gNeck)" stroke="#6B4D33" stroke-width="1.4"/>
+          <line x1="118" y1="322" x2="242" y2="322" stroke="#9C8464" stroke-width="2" opacity="0.65"/>
+          <line x1="118" y1="384" x2="242" y2="384" stroke="#9C8464" stroke-width="2" opacity="0.65"/>
+          <circle cx="180" cy="353" r="4.5" fill="#EDE0C4" opacity="0.72"/>
+
+          <!-- Rosewood Headstock Silhouette -->
+          <path d="M122 264 L108 58 Q180 28 252 58 L238 264 Z" fill="url(#gWood)" stroke="#8B6843" stroke-width="1.6"/>
+          <text x="180" y="54" text-anchor="middle" fill="#DFC07A" font-size="9.5" font-weight="800" letter-spacing="2.2">TIKARIYA</text>
+
+          <!-- Bone Nut -->
+          <rect x="118" y="260" width="124" height="10" rx="2" fill="#F3E6CE" stroke="#8C7351" stroke-width="1"/>
+        `;
+
+        // Chrome Tuning Pegs (Buttons + Posts)
+        strings.forEach((s, idx) => {
+          const anchor = postAnchors[idx];
+          const isLeft = s.side === 'L';
+          const btnX = isLeft ? 74 : 286;
+          const isTuned = Boolean(state.tunedFlags[idx]);
+          const isActive = activeIdx === idx;
+          const ringColor = isActive ? (inTuneNow ? '#22C55E' : '#F5C469') : (isTuned ? '#22C55E' : '#94A3B8');
+
+          svgHtml += `
+            <g class="cursor-pointer" onclick="triggerStringTouch(${idx}, true)">
+              <rect x="${isLeft ? 88 : 226}" y="${anchor.y - 3.5}" width="46" height="7" rx="2" fill="url(#chromePeg)"/>
+              <ellipse cx="${btnX}" cy="${anchor.y}" rx="17" ry="11" fill="url(#chromePeg)" stroke="${ringColor}" stroke-width="${isActive || isTuned ? '2.4' : '1.2'}"/>
+              <circle cx="${anchor.x}" cy="${anchor.y}" r="9.5" fill="#CBD5E1" stroke="${ringColor}" stroke-width="2"/>
+              <circle cx="${anchor.x}" cy="${anchor.y}" r="4.2" fill="#475569"/>
+              <text x="${isLeft ? 40 : 320}" y="${anchor.y + 4}" text-anchor="middle" fill="${isActive ? '#FFFDF4' : (isTuned ? '#4ADE80' : '#DFC07A')}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="800">${s.label}</text>
+            </g>
+          `;
+        });
+
+        // Interactive 6 Guitar Strings
+        strings.forEach((s, idx) => {
+          const anchor = postAnchors[idx];
+          const nutX = stringNutXs[idx];
+          const isTuned = Boolean(state.tunedFlags[idx]);
+          const isActive = activeIdx === idx;
+          const isSustaining = state.sustainedStringIdx === idx;
+          const baseColor = idx < 3 ? '#D69E5C' : '#E2E8F0'; // Bronze wound vs Steel treble
+          const strokeCol = (isActive && inTuneNow) || isSustaining ? '#4ADE80' : (isActive ? '#FCD34D' : (isTuned ? '#86EFAC' : baseColor));
+          const vibAmp = state.stringVibAmps[idx] || 0;
+          const neckPath = buildStringPath(nutX, nutY, nutX, botY, vibAmp, state.stringVibPhase, idx);
+
+          svgHtml += `
+            <g class="string-hit-lane" onclick="triggerStringTouch(${idx}, true)">
+              <line x1="${nutX}" y1="${nutY}" x2="${nutX}" y2="${botY}" stroke="#F5C469" stroke-width="14" stroke-linecap="round" opacity="${isActive ? '0.18' : '0'}" class="string-hover-halo"/>
+              <line x1="${anchor.x}" y1="${anchor.y}" x2="${nutX}" y2="${nutY}" stroke="${strokeCol}" stroke-width="${s.gauge}" stroke-linecap="round" opacity="0.92"/>
+              <path id="animStr_${idx}" data-xtop="${nutX}" data-ytop="${nutY}" data-xbot="${nutX}" data-ybot="${botY}" d="${neckPath}" fill="none" stroke="${strokeCol}" stroke-width="${s.gauge}" stroke-linecap="round"/>
+              <circle cx="${nutX}" cy="412" r="9" fill="#1C140F" stroke="${isActive ? '#F5C469' : (isTuned ? '#22C55E' : '#6B5233')}" stroke-width="1.4"/>
+              <text x="${nutX}" y="415.5" text-anchor="middle" fill="${isTuned ? '#4ADE80' : '#FFFDF4'}" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="800">${s.name}</text>
+            </g>
+          `;
+        });
+
+        svg.innerHTML = svgHtml;
+      } else {
+        document.getElementById('diagramHeading').textContent = 'Violin Strings, Scroll & Pegs';
+        // 4-String Carved Maple Scroll, Pegbox, Ebony Pegs, Fingerboard & Fine-Tuner Tailpiece
+        const nutY = 236;
+        const botY = 426;
+        const stringXs = [150, 170, 190, 210];
+        const pegPos = [
+          { x: 164, y: 184, bx: 94,  side: 'L' }, // G3 (Lower Left)
+          { x: 167, y: 128, bx: 98,  side: 'L' }, // D4 (Upper Left)
+          { x: 193, y: 112, bx: 262, side: 'R' }, // A4 (Upper Right)
+          { x: 196, y: 168, bx: 266, side: 'R' }  // E5 (Lower Right)
+        ];
+
+        let svgHtml = `
+          <defs>
+            <linearGradient id="vMaple" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8B4513"/>
+              <stop offset="50%" stop-color="#C06C28"/>
+              <stop offset="100%" stop-color="#7C3A0E"/>
+            </linearGradient>
+            <linearGradient id="vEbony" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#141110"/>
+              <stop offset="50%" stop-color="#272220"/>
+              <stop offset="100%" stop-color="#110E0D"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Maple Violin Neck & Ebony Fingerboard -->
+          <path d="M136 236 L224 236 L234 430 L126 430 Z" fill="url(#vMaple)" stroke="#DFC07A" stroke-width="1.2" opacity="0.88"/>
+          <path d="M142 236 L218 236 L226 428 L134 428 Z" fill="url(#vEbony)" stroke="#473A32" stroke-width="1.2"/>
+
+          <!-- Bridge Hint at Bottom -->
+          <path d="M134 398 Q180 388 226 398 L224 405 L136 405 Z" fill="#E8CFA0" stroke="#7A5B32" stroke-width="1"/>
+
+          <!-- Carved Maple Scroll & Pegbox -->
+          <path d="M156 236 L152 94 Q152 60 180 42 Q208 60 208 94 L204 236 Z" fill="url(#vMaple)" stroke="#E3BE76" stroke-width="1.4"/>
+          <circle cx="180" cy="48" r="22" fill="url(#vMaple)" stroke="#E3BE76" stroke-width="1.5"/>
+          <circle cx="180" cy="48" r="11" fill="#682E0A" stroke="#E3BE76" stroke-width="1.2"/>
+          <rect x="166" y="96" width="28" height="128" rx="4" fill="#18100C" stroke="#5E3A1C" stroke-width="1.2"/>
+
+          <!-- Ebony Nut -->
+          <rect x="140" y="232" width="80" height="8" rx="2" fill="#181412" stroke="#8F7350" stroke-width="1"/>
+        `;
+
+        // 4 Ebony Tuning Pegs
+        strings.forEach((s, idx) => {
+          const p = pegPos[idx];
+          const isLeft = p.side === 'L';
+          const isTuned = Boolean(state.tunedFlags[idx]);
+          const isActive = activeIdx === idx;
+          const ringCol = isActive ? (inTuneNow ? '#22C55E' : '#F5C469') : (isTuned ? '#22C55E' : '#8B7355');
+
+          svgHtml += `
+            <g class="cursor-pointer" onclick="triggerStringTouch(${idx}, true)">
+              <rect x="${isLeft ? p.bx : p.x}" y="${p.y - 3.5}" width="${Math.abs(p.x - p.bx)}" height="7" rx="2" fill="#2A2320" stroke="#5A4A3E" stroke-width="0.9"/>
+              <ellipse cx="${p.bx}" cy="${p.y}" rx="18" ry="12" fill="url(#vEbony)" stroke="${ringCol}" stroke-width="${isActive || isTuned ? '2.4' : '1.4'}"/>
+              <circle cx="${p.bx + (isLeft ? -11 : 11)}" cy="${p.y}" r="2.2" fill="#DFC07A"/>
+              <text x="${isLeft ? 48 : 312}" y="${p.y + 4}" text-anchor="middle" fill="${isActive ? '#FFFDF4' : (isTuned ? '#4ADE80' : '#DFC07A')}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="800">${s.label}</text>
+            </g>
+          `;
+        });
+
+        // 4 Violin Strings
+        strings.forEach((s, idx) => {
+          const p = pegPos[idx];
+          const sx = stringXs[idx];
+          const isTuned = Boolean(state.tunedFlags[idx]);
+          const isActive = activeIdx === idx;
+          const isSustaining = state.sustainedStringIdx === idx;
+          const baseCol = idx === 3 ? '#F1F5F9' : '#CBD5E1';
+          const strokeCol = (isActive && inTuneNow) || isSustaining ? '#4ADE80' : (isActive ? '#FCD34D' : (isTuned ? '#86EFAC' : baseCol));
+          const vibAmp = state.stringVibAmps[idx] || 0;
+          const neckPath = buildStringPath(sx, nutY, sx, botY, vibAmp, state.stringVibPhase, idx);
+
+          svgHtml += `
+            <g class="string-hit-lane" onclick="triggerStringTouch(${idx}, true)">
+              <line x1="${sx}" y1="${nutY}" x2="${sx}" y2="${botY}" stroke="#F5C469" stroke-width="18" stroke-linecap="round" opacity="${isActive ? '0.18' : '0'}" class="string-hover-halo"/>
+              <line x1="${p.x}" y1="${p.y}" x2="${sx}" y2="${nutY}" stroke="${strokeCol}" stroke-width="${s.gauge}" stroke-linecap="round"/>
+              <path id="animStr_${idx}" data-xtop="${sx}" data-ytop="${nutY}" data-xbot="${sx}" data-ybot="${botY}" d="${neckPath}" fill="none" stroke="${strokeCol}" stroke-width="${s.gauge}" stroke-linecap="round"/>
+              <circle cx="${sx}" cy="378" r="10.5" fill="#1A120E" stroke="${isActive ? '#F5C469' : (isTuned ? '#22C55E' : '#785E3B')}" stroke-width="1.5"/>
+              <text x="${sx}" y="381.5" text-anchor="middle" fill="${isTuned ? '#4ADE80' : '#FFFDF4'}" font-size="10" font-family="JetBrains Mono, monospace" font-weight="800">${s.label}</text>
+            </g>
+          `;
+        });
+
+        svg.innerHTML = svgHtml;
+      }
+    }
+
+    function updateAnimatedStringsInSvg() {
+      const strings = getActiveStringsWithHz();
+      strings.forEach((_, idx) => {
+        const pathEl = document.getElementById(`animStr_${idx}`);
+        if (!pathEl) return;
+        const x1 = Number(pathEl.getAttribute('data-xtop'));
+        const y1 = Number(pathEl.getAttribute('data-ytop'));
+        const x2 = Number(pathEl.getAttribute('data-xbot'));
+        const y2 = Number(pathEl.getAttribute('data-ybot'));
+        const amp = state.stringVibAmps[idx] || 0;
+        pathEl.setAttribute('d', buildStringPath(x1, y1, x2, y2, amp, state.stringVibPhase, idx));
+      });
+    }
+
+    // =========================================================================
+    // 8. UI RENDERERS & HANDLERS
+    // =========================================================================
+    function renderInstrumentSwitchUI() {
+      const wrap = document.getElementById('instrumentSwitchWrap');
+      if (!wrap) return;
+      if (state.allowedInstruments.length > 1) {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+      document.querySelectorAll('.inst-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-inst') === state.instrument;
+        btn.style.background = active ? 'linear-gradient(180deg, #DFC07A 0%, #B38B42 100%)' : 'transparent';
+        btn.style.color = active ? '#1B120B' : '#B8A58C';
+      });
+    }
+
+    function populatePresetDropdown() {
+      const sel = document.getElementById('tuningPresetSelect');
+      if (!sel) return;
+      const list = TUNINGS[state.instrument] || TUNINGS.guitar;
+      const curId = state.instrument === 'guitar' ? state.guitarTuningId : state.violinTuningId;
+      sel.innerHTML = list.map(t => `<option value="${t.id}" ${t.id === curId ? 'selected' : ''}>${t.name}</option>`).join('');
+    }
+
+    function renderTunedChecklist() {
+      const host = document.getElementById('tunedChecklistRow');
+      if (!host) return;
+      const strings = getActiveStringsWithHz();
+      host.innerHTML = strings.map((s, idx) => {
+        const done = Boolean(state.tunedFlags[idx]);
+        const isAct = (!state.autoDetect && state.lockedStringIdx === idx) || (state.autoDetect && state.activeDetectIdx === idx);
+        return `
+          <button type="button" onclick="triggerStringTouch(${idx}, true)" class="min-h-[30px] px-2.5 rounded-lg text-[11px] font-mono-num font-bold border transition whitespace-nowrap ${
+            done
+              ? 'bg-emerald-950/90 border-emerald-500 text-emerald-300'
+              : (isAct ? 'bg-[#3A2B21] border-[#DFC07A] text-[#FFFDF4]' : 'bg-[#140E0B] border-[#4D3B26] text-[#B8A58C] hover:border-[#DFC07A]')
+          }">
+            ${done ? '✓ ' : ''}${s.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStringPads() {
+      const grid = document.getElementById('stringPadGrid');
+      if (!grid) return;
+      const strings = getActiveStringsWithHz();
+      grid.className = state.instrument === 'guitar' ? 'grid grid-cols-3 sm:grid-cols-6 gap-1.5' : 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+      grid.innerHTML = strings.map((s, idx) => {
+        const isLocked = !state.autoDetect && state.lockedStringIdx === idx;
+        const isSustaining = state.sustainedStringIdx === idx;
+        const done = Boolean(state.tunedFlags[idx]);
+        return `
+          <button type="button" onclick="triggerStringTouch(${idx}, true)" class="min-h-[48px] px-2 py-1.5 rounded-xl border text-center transition flex flex-col items-center justify-center ${
+            isSustaining || isLocked
+              ? 'bg-[#3C2B1E] border-[#DFC07A] text-[#FFFDF4] shadow-[0_0_12px_rgba(223,192,122,0.22)]'
+              : (done ? 'bg-emerald-950/60 border-emerald-600/80 text-emerald-200' : 'bg-[#17110D] border-[#4D3B26] text-[#E6D7BE] hover:border-[#B69150]')
+          }">
+            <span class="font-mono-num text-xs font-extrabold leading-tight">${s.label}</span>
+            <span class="font-mono-num text-[10px] text-[#B8A58C] leading-tight mt-0.5">${s.hz.toFixed(1)} Hz</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setInstrument(inst) {
+      if (!state.allowedInstruments.includes(inst)) return;
+      stopAllReferenceAudio();
+      state.instrument = inst;
+      state.autoDetect = true;
+      state.lockedStringIdx = null;
+      state.activeDetectIdx = null;
+      state.inTuneDwellStartMs = 0;
+      state.inTuneArmedKey = '';
+      state.tunedFlags = new Array(getActiveTuning().strings.length).fill(false);
+      state.medianBuf = [];
+      state.smoothedHz = 0;
+      if (hpFilter) hpFilter.frequency.value = inst === 'guitar' ? 56 : 145;
+
+      document.getElementById('btnUnlockAuto').classList.add('hidden');
+      document.getElementById('readoutModeTag').textContent = 'AUTO';
+      document.getElementById('readoutNoteName').textContent = '—';
+      document.getElementById('readoutStringSub').textContent = 'Auto Detect';
+      document.getElementById('readoutTargetHz').textContent = '—';
+      document.getElementById('readoutHz').textContent = '0.0';
+      document.getElementById('readoutCents').textContent = '— ¢';
+      document.getElementById('readoutActionHint').textContent = 'Pluck or tap a string';
+
+      savePrefs();
+      renderInstrumentSwitchUI();
+      populatePresetDropdown();
+      renderTunedChecklist();
+      renderStringPads();
+      renderInstrumentSvg();
+      updateToolbarStatus();
+    }
+
+    function setTuningPreset(tid) {
+      stopAllReferenceAudio();
+      if (state.instrument === 'guitar') state.guitarTuningId = tid;
+      else state.violinTuningId = tid;
+      state.tunedFlags = new Array(getActiveTuning().strings.length).fill(false);
+      state.inTuneDwellStartMs = 0;
+      state.inTuneArmedKey = '';
+      savePrefs();
+      renderTunedChecklist();
+      renderStringPads();
+      renderInstrumentSvg();
+    }
+
+    function setToleranceCents(val) {
+      const n = Number(val);
+      if ([2, 4, 7].includes(n)) {
+        state.toleranceCents = n;
+        savePrefs();
+        updateToolbarStatus();
+      }
+    }
+
+    function setA4Hz(val) {
+      const n = Math.max(415, Math.min(465, Number(val) || 440));
+      state.a4Hz = Math.round(n * 10) / 10;
+      document.getElementById('a4Slider').value = Math.max(430, Math.min(450, state.a4Hz));
+      document.getElementById('a4Label').textContent = `${state.a4Hz.toFixed(1)} Hz`;
+      savePrefs();
+      updateToolbarStatus();
+      renderStringPads();
+      if (!state.autoDetect && state.lockedStringIdx !== null) {
+        const s = getActiveStringsWithHz()[state.lockedStringIdx];
+        if (s) document.getElementById('readoutTargetHz').textContent = `${s.hz.toFixed(1)} Hz`;
+      }
+    }
+
+    function stepA4Hz(delta) {
+      setA4Hz(state.a4Hz + delta);
+    }
+
+    function unlockAutoDetect() {
+      state.autoDetect = true;
+      state.lockedStringIdx = null;
+      state.inTuneDwellStartMs = 0;
+      document.getElementById('btnUnlockAuto').classList.add('hidden');
+      document.getElementById('readoutModeTag').textContent = 'AUTO';
+      document.getElementById('readoutStringSub').textContent = 'Auto Detect';
+      renderTunedChecklist();
+      renderStringPads();
+      renderInstrumentSvg();
+    }
+
+    function toggleBeepEnabled() {
+      state.beepEnabled = !state.beepEnabled;
+      savePrefs();
+      syncBeepButtonUI();
+    }
+
+    function syncBeepButtonUI() {
+      const dot = document.getElementById('beepLampDot');
+      const txt = document.getElementById('beepToggleText');
+      if (!dot || !txt) return;
+      if (state.beepEnabled) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22C55E]';
+        txt.textContent = 'In-Tune Beep: ON';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-stone-600';
+        txt.textContent = 'In-Tune Beep: OFF';
+      }
+    }
+
+    function toggleSustainRef() {
+      state.sustainRef = !state.sustainRef;
+      if (!state.sustainRef) stopAllReferenceAudio();
+      savePrefs();
+      syncSustainButtonUI();
+    }
+
+    function syncSustainButtonUI() {
+      const btn = document.getElementById('btnSustainToggle');
+      if (!btn) return;
+      btn.textContent = state.sustainRef ? 'Hold Sound: ON' : 'Hold Sound: OFF';
+      btn.style.borderColor = state.sustainRef ? '#DFC07A' : '';
+      btn.style.color = state.sustainRef ? '#DFC07A' : '';
+    }
+
+    function showMicError(msg) {
+      document.getElementById('micErrorText').textContent = msg;
+      document.getElementById('micErrorBanner').classList.remove('hidden');
+    }
+
+    function hideMicError() {
+      document.getElementById('micErrorBanner').classList.add('hidden');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && (state.isListening || state.sustainedStopFn)) {
+        acquireScreenWakeLock();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      releaseScreenWakeLock(true);
+    });
+
+    window.addEventListener('beforeunload', () => {
+      stopMic();
+      stopAllReferenceAudio();
+      releaseScreenWakeLock(true);
+    });
+
+    // =========================================================================
+    // 9. BOOTSTRAP
+    // =========================================================================
+    function initTuner() {
+      const access = resolveCourseAccess();
+      if (!access.authorized) {
+        document.getElementById('tunerHeader').classList.add('hidden');
+        document.getElementById('tunerMain').classList.add('hidden');
+        document.getElementById('accessBlockedView').classList.remove('hidden');
+        return;
+      }
+
+      state.allowedInstruments = access.allowed;
+      loadPrefs();
+      if (access.qInst === 'guitar' && access.allowed.includes('guitar')) state.instrument = 'guitar';
+      if (access.qInst === 'violin' && access.allowed.includes('violin')) state.instrument = 'violin';
+
+      const tagEl = document.getElementById('headerCourseTag');
+      if (tagEl && access.label) tagEl.textContent = access.label;
+
+      state.tunedFlags = new Array(getActiveTuning().strings.length).fill(false);
+
+      document.getElementById('toleranceSelect').value = String(state.toleranceCents);
+      document.getElementById('a4Slider').value = Math.max(430, Math.min(450, state.a4Hz));
+      document.getElementById('a4Label').textContent = `${state.a4Hz.toFixed(1)} Hz`;
+
+      syncBeepButtonUI();
+      syncSustainButtonUI();
+      renderInstrumentSwitchUI();
+      populatePresetDropdown();
+      renderTunedChecklist();
+      renderStringPads();
+      renderInstrumentSvg();
+      updateToolbarStatus();
+
+      rafId = requestAnimationFrame(mainLoop);
+    }
+
+    initTuner();
+  </script>
+</body>
+</html>
