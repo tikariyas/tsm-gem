@@ -423,36 +423,87 @@
 </head>
 <body data-theme="simple" class="min-h-screen flex flex-col">
 
-  <!-- TOP HEADER -->
-  <header class="t-header sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <a href="./index.html" class="font-extrabold text-xs sm:text-base uppercase tracking-tight whitespace-nowrap truncate">
+  <!-- STANDALONE SWAR DETECTIVE LOGIN GATE (SHOWN ONLY WHEN NO TSM SESSION IS ACTIVE) -->
+  <div id="standaloneLoginGate" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="t-card w-full max-w-md rounded-2xl overflow-hidden shadow-sm">
+      <div class="h-1.5 w-full" style="background: var(--accent-primary);"></div>
+      <div class="p-6 sm:p-8 space-y-5">
+        <div class="text-center space-y-1">
+          <div class="font-extrabold text-sm sm:text-base uppercase tracking-tight">
+            TIKARIYA'S SCHOOL OF <span class="text-[#D93025]">M</span>USIC
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight pt-1">Swar Detective</h1>
+          <p class="text-xs t-muted">Standalone Tuner &amp; Indian Sargam Pitch Detector</p>
+        </div>
+
+        <form id="standaloneLoginForm" onsubmit="handleStandaloneLogin(event)" class="space-y-3.5 text-xs">
+          <div>
+            <label for="sdLoginId" class="block font-semibold t-secondary mb-1.5">Login ID</label>
+            <input id="sdLoginId" name="loginId" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enter Login ID" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600" required />
+          </div>
+
+          <div>
+            <label for="sdLoginPass" class="block font-semibold t-secondary mb-1.5">Password</label>
+            <div class="relative">
+              <input id="sdLoginPass" name="password" type="password" autocomplete="current-password" placeholder="Enter Password" class="w-full min-h-[44px] pl-3.5 pr-16 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600" required />
+              <button type="button" id="sdTogglePassBtn" onclick="toggleStandalonePassVisibility()" class="absolute right-2 top-1/2 -translate-y-1/2 min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div id="sdLoginError" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold text-center"></div>
+
+          <button type="submit" class="w-full min-h-[46px] px-5 py-2.5 rounded-xl text-white text-sm font-bold transition hover:opacity-95 active:scale-[0.99]" style="background: var(--accent-primary);">
+            Sign In to Swar Detective
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-slate-200/80 text-center">
+          <a href="./index.html" class="text-xs font-semibold t-muted hover:underline">
+            TSM Student or Admin? Open Main Portal
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP HEADER (UNOBSTRUCTED SCHOOL BANNER + CONTEXTUAL ACTION) -->
+  <header id="swarAppHeader" class="t-header sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 min-h-[52px] py-2 flex items-center justify-between gap-3">
+      <a id="brandBannerLink" href="./index.html" class="font-extrabold text-[13px] sm:text-base uppercase tracking-tight whitespace-nowrap shrink-0 leading-tight">
         TIKARIYA'S SCHOOL OF <span class="text-[#D93025]">M</span>USIC
       </a>
 
-      <!-- THEME SELECTOR (SIMPLE GOOGLE · STUDIO DARK · ANALOG VU) -->
-      <div class="flex items-center gap-1 p-1 rounded-xl border border-slate-300/60 bg-slate-100/80 dark:bg-slate-900" id="themeSwitchBar" role="tablist" aria-label="Theme">
-        <button type="button" data-theme-btn="simple" onclick="setTheme('simple')" class="theme-btn min-h-[30px] px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
-          Simple
-        </button>
-        <button type="button" data-theme-btn="dark" onclick="setTheme('dark')" class="theme-btn min-h-[30px] px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
-          Dark
-        </button>
-        <button type="button" data-theme-btn="analog" onclick="setTheme('analog')" class="theme-btn min-h-[30px] px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
-          Analog VU
-        </button>
-      </div>
-
       <div class="flex items-center gap-2 shrink-0">
-        <a href="./index.html" class="min-h-[36px] px-3 inline-flex items-center justify-center rounded-lg border border-slate-300/80 text-xs font-semibold transition whitespace-nowrap hover:opacity-80">
+        <a id="headerBackLink" href="./index.html" class="min-h-[36px] px-3 inline-flex items-center justify-center rounded-lg border border-slate-300/80 text-xs font-semibold transition whitespace-nowrap hover:opacity-80">
           Back
         </a>
+        <button id="headerStandaloneSignOutBtn" type="button" onclick="signOutStandaloneSwar()" class="hidden min-h-[36px] px-3 inline-flex items-center justify-center rounded-lg border border-slate-300/80 text-xs font-semibold transition whitespace-nowrap hover:opacity-80">
+          Sign Out
+        </button>
       </div>
     </div>
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+  <main id="swarAppMain" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-4 space-y-3.5 sm:space-y-4">
+
+    <!-- DEDICATED THEME BAR (NEVER OVERLAPS SCHOOL BANNER) -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs font-semibold t-muted">Appearance</div>
+      <div class="flex items-center gap-1 p-1 rounded-xl border border-slate-300/70" style="background: var(--subpanel-bg);" id="themeSwitchBar" role="tablist" aria-label="Theme">
+        <button type="button" data-theme-btn="simple" onclick="setTheme('simple')" class="theme-btn min-h-[32px] px-3 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+          Simple
+        </button>
+        <button type="button" data-theme-btn="dark" onclick="setTheme('dark')" class="theme-btn min-h-[32px] px-3 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+          Dark
+        </button>
+        <button type="button" data-theme-btn="analog" onclick="setTheme('analog')" class="theme-btn min-h-[32px] px-3 rounded-lg text-[11px] font-bold transition whitespace-nowrap">
+          Analog VU
+        </button>
+      </div>
+    </div>
 
     <!-- ERROR BANNER -->
     <div id="micErrorBanner" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium flex items-start justify-between gap-3">
@@ -2740,6 +2791,8 @@
     }
 
     window.addEventListener('keydown', (e) => {
+      const gate = document.getElementById('standaloneLoginGate');
+      if (gate && !gate.classList.contains('hidden')) return;
       if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
         e.preventDefault();
         toggleMic();
@@ -2763,9 +2816,149 @@
     });
 
     // =========================================================================
-    // 11. INITIALIZE
+    // 11. STANDALONE LOGIN GATE (NO CHANGE FOR TSM STUDENTS & ADMINS) + INIT
     // =========================================================================
+    const STANDALONE_SWAR_SESSION_KEY = 'tsm_swar_standalone_session_v1';
+    const STANDALONE_SWAR_ID = 'tsm_supva';
+    const STANDALONE_SWAR_PASS = 'tsm1234';
+    let swarInitialized = false;
+
+    function safeReadSessionRaw(key) {
+      try {
+        const v = localStorage.getItem(key);
+        if (v) return v;
+      } catch (_) {}
+      try {
+        const v = sessionStorage.getItem(key);
+        if (v) return v;
+      } catch (_) {}
+      return '';
+    }
+
+    function safeWriteStandaloneSession(val) {
+      try { localStorage.setItem(STANDALONE_SWAR_SESSION_KEY, val); } catch (_) {}
+      try { sessionStorage.setItem(STANDALONE_SWAR_SESSION_KEY, val); } catch (_) {}
+    }
+
+    function safeClearStandaloneSession() {
+      try { localStorage.removeItem(STANDALONE_SWAR_SESSION_KEY); } catch (_) {}
+      try { sessionStorage.removeItem(STANDALONE_SWAR_SESSION_KEY); } catch (_) {}
+    }
+
+    function hasTsmPortalSession() {
+      const raw = safeReadSessionRaw('tsm_active_session_v8') || safeReadSessionRaw('tsm_active_session_v7');
+      if (!raw) return false;
+      try {
+        const parsed = JSON.parse(raw);
+        return Boolean(parsed && (parsed.role === 'admin' || (parsed.role === 'student' && parsed.studentId)));
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function hasStandaloneSwarSession() {
+      const raw = safeReadSessionRaw(STANDALONE_SWAR_SESSION_KEY);
+      if (!raw) return false;
+      try {
+        const parsed = JSON.parse(raw);
+        return Boolean(parsed && String(parsed.id || '').toLowerCase() === STANDALONE_SWAR_ID);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function showStandaloneLoginGate() {
+      loadPrefs();
+      document.body.setAttribute('data-theme', state.theme || 'simple');
+      const gate = document.getElementById('standaloneLoginGate');
+      const header = document.getElementById('swarAppHeader');
+      const main = document.getElementById('swarAppMain');
+      if (header) header.classList.add('hidden');
+      if (main) main.classList.add('hidden');
+      if (gate) gate.classList.remove('hidden');
+      const errEl = document.getElementById('sdLoginError');
+      if (errEl) errEl.classList.add('hidden');
+      const idInp = document.getElementById('sdLoginId');
+      if (idInp) setTimeout(() => idInp.focus(), 60);
+    }
+
+    function enterSwarWorkspace(mode) {
+      const gate = document.getElementById('standaloneLoginGate');
+      const header = document.getElementById('swarAppHeader');
+      const main = document.getElementById('swarAppMain');
+      const backLink = document.getElementById('headerBackLink');
+      const signOutBtn = document.getElementById('headerStandaloneSignOutBtn');
+      const brandLink = document.getElementById('brandBannerLink');
+
+      if (gate) gate.classList.add('hidden');
+      if (header) header.classList.remove('hidden');
+      if (main) main.classList.remove('hidden');
+
+      const isStandalone = mode === 'standalone';
+      if (backLink) backLink.classList.toggle('hidden', isStandalone);
+      if (signOutBtn) signOutBtn.classList.toggle('hidden', !isStandalone);
+      if (brandLink) {
+        if (isStandalone) {
+          brandLink.removeAttribute('href');
+          brandLink.classList.add('cursor-default');
+        } else {
+          brandLink.setAttribute('href', './index.html');
+          brandLink.classList.remove('cursor-default');
+        }
+      }
+
+      if (!swarInitialized) {
+        init();
+      } else {
+        setTheme(state.theme);
+      }
+    }
+
+    function toggleStandalonePassVisibility() {
+      const inp = document.getElementById('sdLoginPass');
+      const btn = document.getElementById('sdTogglePassBtn');
+      if (!inp || !btn) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    function handleStandaloneLogin(e) {
+      e.preventDefault();
+      const idVal = String(document.getElementById('sdLoginId')?.value || '').trim().toLowerCase();
+      const passVal = String(document.getElementById('sdLoginPass')?.value || '').trim();
+      const errEl = document.getElementById('sdLoginError');
+
+      if (idVal === STANDALONE_SWAR_ID && passVal === STANDALONE_SWAR_PASS) {
+        if (errEl) errEl.classList.add('hidden');
+        safeWriteStandaloneSession(JSON.stringify({ id: STANDALONE_SWAR_ID, ts: Date.now() }));
+        enterSwarWorkspace('standalone');
+        return;
+      }
+
+      if (errEl) {
+        errEl.textContent = 'Invalid Login ID or Password.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function signOutStandaloneSwar() {
+      stopMic();
+      stopDrone();
+      releaseScreenWakeLock(true);
+      safeClearStandaloneSession();
+      const passInp = document.getElementById('sdLoginPass');
+      if (passInp) {
+        passInp.value = '';
+        passInp.type = 'password';
+      }
+      const toggleBtn = document.getElementById('sdTogglePassBtn');
+      if (toggleBtn) toggleBtn.textContent = 'Show';
+      showStandaloneLoginGate();
+    }
+
     function init() {
+      swarInitialized = true;
       loadPrefs();
       state.graphCenterMidi = getSaMidi() + 4;
 
@@ -2782,7 +2975,22 @@
       rafId = requestAnimationFrame(audioLoop);
     }
 
-    init();
+    function checkSwarAuthAndBoot() {
+      const params = new URLSearchParams(window.location.search);
+      const forceStandalone = params.get('standalone') === '1';
+
+      if (!forceStandalone && hasTsmPortalSession()) {
+        enterSwarWorkspace('tsm');
+        return;
+      }
+      if (hasStandaloneSwarSession()) {
+        enterSwarWorkspace('standalone');
+        return;
+      }
+      showStandaloneLoginGate();
+    }
+
+    checkSwarAuthAndBoot();
   </script>
 </body>
 </html>
